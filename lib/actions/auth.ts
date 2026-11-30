@@ -10,6 +10,7 @@ import { hashPassword } from "@/lib/password";
 import { registerSchema } from "@/lib/validations";
 import { rateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { logBotEvent } from "@/lib/bot-logger";
 import { verifyTurnstileToken } from "@/lib/turnstile";
@@ -42,6 +43,10 @@ export async function oauthSignInAction(
   // Провайдер извне недостоверен: разрешаем только настроенные сервисы.
   if (!configuredOAuthProviders().some((item) => item.id === provider)) {
     throw new Error("OAUTH_PROVIDER_UNAVAILABLE");
+  }
+  // Telegram не использует стандартный OAuth2-флоу — редиректим на свою страницу входа.
+  if (provider === "telegram") {
+    redirect(`/signin/telegram?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
   await signIn(provider, { redirectTo: safeCallbackUrl(callbackUrl) });
 }

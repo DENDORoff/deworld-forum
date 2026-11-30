@@ -1,14 +1,17 @@
 /**
- * Аватары на основе головы Minecraft-скина.
+ * Аватары на основе головы скина Minecraft через Mojang API.
  *
- * Используем mc-heads.net: публичный CDN без API-ключей, отдаёт голову скина
- * по нику: URL стабилен и может храниться в user.image.
+ * Поток:
+ *  1. api.mojang.com/users/profiles/minecraft/{nick} → UUID
+ *  2. Crafatar (обёртка над Mojang) → изображение головы (3D bust)
+ *  3. При неудаче — рандомный скин (случайный UUID → тот же эндпоинт heads)
+ *
  * Картинка загружается браузером напрямую; при ошибке UserAvatar показывает инициалы.
+ * Нет API-ключей, нет загрузки изображений пользователем.
  */
 
 export const SKIN_AVATAR_SIZE = 256;
 
-const SKIN_AVATAR_HOST = "mc-heads.net";
 const MINECRAFT_NICKNAME = /^[A-Za-z0-9_]{3,16}$/;
 
 /** Ник Minecraft: 3–16 символов, латиница, цифры и «_». */
@@ -16,20 +19,64 @@ export function isValidMinecraftNickname(nickname: string): boolean {
   return MINECRAFT_NICKNAME.test(nickname);
 }
 
-/** URL головы скина. Возвращает null для некорректного ника. */
-export function minecraftSkinAvatarUrl(
-  nickname: string,
-  size: number = SKIN_AVATAR_SIZE,
-): string | null {
+/**
+ * UUID игрока по никнейму через Mojang API.
+ * Возвращает null, если ник не найден или API недоступен.
+ */
+export async function minecraftUuid(nickname: string): Promise<string | null> {
   const clean = nickname.trim();
   if (!isValidMinecraftNickname(clean)) return null;
 
-  const safeSize = Number.isInteger(size) && size > 0 && size <= 1024 ? size : SKIN_AVATAR_SIZE;
-  return `https://${SKIN_AVATAR_HOST}/avatar/${clean}/${safeSize}.png`;
+  try {
+    const res = await fetch(
+      `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(clean)}`,
+      { signal: AbortSignal.timeout(5000), cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { id?: string; name?: string };
+    return typeof data.id === "string" ? data.id : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Проверка, что ссылка — именно сгенерированный нами аватар-скин.
+ * URL головы (3D bust) по UUID через Crafatar.
+ * Crafatar использует Mojang API под капотом, не требует ключей.
+ */
+export function minecraftHeadUrl(uuid: string, size: number = SKIN_AVATAR_SIZE): string {
+  const safeSize = Number.isInteger(size) && size > 0 && size <= 1024 ? size : SKIN_AVATAR_SIZE;
+  // Убираем дефисы из UUID — Crafatar принимает обе формы, но без дефисов стабильнее.
+  const cleanUuid = uuid.replace(/-/g, "");
+  return `https://crafatar.com/avatars/${cleanUuid}?size=${safeSize}&overlay`;
+}
+
+/** URL рандомной головы скина (fallback, если ник не найден в Mojang). */
+export function randomHeadUrl(size: number = SKIN_AVATAR_SIZE): string {
+  const safeSize = Number.isInteger(size) && size > 0 && size <= 1024 ? size : SKIN_AVATAR_SIZE;
+  const randomUuid = Array.from({ length: 32 }, () =>
+    "0123456789abcdef"[Math.floor(Math.random() * 16)],
+  ).join("");
+  return `https://crafatar.com/avatars/${randomUuid}?size=${safeSize}&overlay`;
+}
+
+/**
+ * URL аватара по никнейму: пробует Mojang API, при неудаче — рандомный скин.
+ * Возвращает { url, isRandom }.
+ */
+export async function minecraftSkinAvatarUrl(
+  nickname: string,
+  size: number = SKIN_AVATAR_SIZE,
+): Promise<{ url: string; isRandom: boolean }> {
+  const uuid = await minecraftUuid(nickname);
+  if (uuid) {
+    return { url: minecraftHeadUrl(uuid, size), isRandom: false };
+  }
+  return { url: randomHeadUrl(size), isRandom: true };
+}
+
+/**
+ * Проверка, что ссылка — сгенерированный нами аватар-голова (Crafatar).
  * Используется при отвязке/обновлении, чтобы не затирать аватар пользователя.
  */
 export function isSkinAvatarUrl(url: string | null | undefined): boolean {
@@ -42,11 +89,11 @@ export function isSkinAvatarUrl(url: string | null | undefined): boolean {
     return false;
   }
 
-  if (parsed.protocol !== "https:" || parsed.hostname !== SKIN_AVATAR_HOST) return false;
+  if (parsed.protocol !== "https:") return false;
   if (parsed.search || parsed.hash || parsed.port) return false;
 
-  // Поддерживаем как /avatar/Nick/256.png, так и /avatar/Nick.png.
-  return /^\/avatar\/[A-Za-z0-9_]{3,16}(?:\/(?:16|32|64|128|256|512|1024))?\.png$/.test(
-    parsed.pathname,
+  return (
+    parsed.hostname === "crafatar.com" &&
+    /^\/avatars\/[0-9a-f]{32}(\?size=\d+(&overlay)?)?$/.test(parsed.pathname)
   );
 }

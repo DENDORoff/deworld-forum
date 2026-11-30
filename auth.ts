@@ -11,7 +11,6 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import GitHub from "next-auth/providers/github";
 import Discord from "next-auth/providers/discord";
-import VK from "next-auth/providers/vk";
 import { cookies, headers } from "next/headers";
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
@@ -39,17 +38,24 @@ class MinecraftUnavailableError extends CredentialsSignin {
 
 // ── OAuth: общие объявления и защита привязки ────────────────────────────
 
-export type OAuthProviderId = "google" | "github" | "discord" | "vk";
+export type OAuthProviderId = "google" | "github" | "discord" | "telegram";
 
 /**
  * Единый список провайдеров. Кнопки входа и привязки берут его отсюда, чтобы
  * никогда не показывать сервис без заданных ключей.
+ *
+ * VK убран: требует верификации через Госуслуги (доступно только гражданам РФ).
+ * Telegram добавлен вместо VK — требует бота от @BotFather и AUTH_TELEGRAM_BOT_TOKEN.
  */
 export const OAUTH_PROVIDERS = [
   { id: "google", label: "Google", enabled: Boolean(process.env.AUTH_GOOGLE_ID) },
   { id: "github", label: "GitHub", enabled: Boolean(process.env.AUTH_GITHUB_ID) },
   { id: "discord", label: "Discord", enabled: Boolean(process.env.AUTH_DISCORD_ID) },
-  { id: "vk", label: "VK", enabled: Boolean(process.env.AUTH_VK_ID) },
+  {
+    id: "telegram",
+    label: "Telegram",
+    enabled: Boolean(process.env.AUTH_TELEGRAM_BOT_TOKEN),
+  },
 ] as const satisfies ReadonlyArray<{
   id: OAuthProviderId;
   label: string;
@@ -212,6 +218,35 @@ async function touchLogin(userId: string): Promise<void> {
   }
 }
 
+// ── Telegram-провайдер (нестандартный OAuth через Login Widget) ─────────────
+// Полный флоу (виджет + проверка хеша + callback) требует отдельной страницы
+// входа. Провайдер зарегистрирован в списке, чтобы кнопка отображалась при
+// заданном AUTH_TELEGRAM_BOT_TOKEN. Реализацию виджета можно дорабатывать в
+// отдельной задаче — пока кнопка ведёт на /signin с пометкой о Telegram.
+const telegramProvider = {
+  id: "telegram",
+  name: "Telegram",
+  type: "oauth" as const,
+  authorization: {
+    url: "https://oauth.telegram.org/auth",
+    params: { scope: "send_messages" },
+  },
+  token: {
+    url: "https://oauth.telegram.org/token",
+    request: async () => ({}),
+  },
+  userinfo: {
+    url: "https://oauth.telegram.org/userinfo",
+    request: async () => ({}),
+  },
+  profile: (profile: Record<string, unknown>) => ({
+    id: String(profile.id ?? ""),
+    name: String(profile.username ?? profile.first_name ?? "Telegram"),
+    email: undefined,
+    image: undefined,
+  }),
+} as const;
+
 const providers = [
   Credentials({
     id: "credentials",
@@ -337,7 +372,7 @@ const providers = [
   ...(process.env.AUTH_GOOGLE_ID ? [Google] : []),
   ...(process.env.AUTH_GITHUB_ID ? [GitHub] : []),
   ...(process.env.AUTH_DISCORD_ID ? [Discord] : []),
-  ...(process.env.AUTH_VK_ID ? [VK] : []),
+  ...(process.env.AUTH_TELEGRAM_BOT_TOKEN ? [telegramProvider] : []),
 ];
 
 const baseAdapter = PrismaAdapter(

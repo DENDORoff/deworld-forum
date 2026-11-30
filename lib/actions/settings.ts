@@ -53,14 +53,6 @@ async function audit(
 
 const profileSchema = z.object({
   name: z.string().trim().min(1, "Имя не может быть пустым").max(80, "Максимум 80 символов"),
-  image: z
-    .string()
-    .trim()
-    .max(512)
-    .refine(
-      (v) => v === "" || /^https:\/\/[^\s]+$/.test(v),
-      "Аватар — только https-ссылка",
-    ),
 });
 
 export async function updateProfileAction(
@@ -70,7 +62,6 @@ export async function updateProfileAction(
   const userId = await requireUserId();
   const parsed = profileSchema.safeParse({
     name: String(formData.get("name") ?? ""),
-    image: String(formData.get("image") ?? ""),
   });
   if (!parsed.success) {
     return { status: "error", message: parsed.error.issues[0]?.message };
@@ -80,7 +71,6 @@ export async function updateProfileAction(
     where: { id: userId },
     data: {
       name: parsed.data.name,
-      image: parsed.data.image || null,
     },
   });
   await audit(userId, "settings.profile");
@@ -292,9 +282,10 @@ export async function linkMinecraftAction(
   });
   if (!user) return { status: "error", message: "Аккаунт не найден." };
 
-  // Свою картинку не затираем; скин-аватар (в т.ч. прошлый) обновляем.
-  const skinUrl = minecraftSkinAvatarUrl(result.realname);
-  const avatarUpdated = !!skinUrl && (!user.image || isSkinAvatarUrl(user.image));
+  // Аватар — голова скина по никнейму через Mojang API. Если ник не найден — рандомный скин.
+  const { url: skinUrl, isRandom } = await minecraftSkinAvatarUrl(result.realname);
+  const avatarUpdated =
+    !!skinUrl && (!user.image || isSkinAvatarUrl(user.image));
 
   await prisma.user.update({
     where: { id: userId },
@@ -307,12 +298,15 @@ export async function linkMinecraftAction(
   await audit(userId, "settings.minecraft_link", {
     nickname: result.realname,
     avatarUpdated,
+    isRandom,
   });
   revalidatePath("/settings");
   revalidatePath("/", "layout");
   return {
     status: "success",
-    message: `Minecraft-ник ${result.realname} привязан. ${avatarUpdated ? "Аватар — голова скина." : "Ваш аватар сохранён."}`,
+    message: isRandom
+      ? `Minecraft-ник ${result.realname} привязан. Аватар — рандомный скин (ник не найден в Mojang).`
+      : `Minecraft-ник ${result.realname} привязан. Аватар — голова вашего скина.`,
   };
 }
 
@@ -358,16 +352,23 @@ export async function refreshMinecraftSkinAvatarAction(): Promise<SettingsFormSt
     return { status: "error", message: "У вас свой аватар — он не будет перезаписан." };
   }
 
-  const skinUrl = minecraftSkinAvatarUrl(user.minecraftUsername);
-  if (!skinUrl) return { status: "error", message: "Не удалось создать аватар по скину." };
+  const { url: skinUrl, isRandom } = await minecraftSkinAvatarUrl(
+    user.minecraftUsername,
+  );
 
   await prisma.user.update({ where: { id: userId }, data: { image: skinUrl } });
   await audit(userId, "settings.minecraft_avatar_refresh", {
     nickname: user.minecraftUsername,
+    isRandom,
   });
   revalidatePath("/settings");
   revalidatePath("/", "layout");
-  return { status: "success", message: "Аватар обновлён по скину." };
+  return {
+    status: "success",
+    message: isRandom
+      ? "Аватар обновлён — рандомный скин (ник не найден в Mojang)."
+      : "Аватар обновлён по скину.",
+  };
 }
 
 // ── Удаление аккаунта (право на удаление данных, 152-ФЗ) ──────────────────

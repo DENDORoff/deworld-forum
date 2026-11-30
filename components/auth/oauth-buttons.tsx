@@ -6,14 +6,14 @@ import {
   DiscordIcon,
   GitHubIcon,
   GoogleIcon,
-  VKIcon,
+  TelegramIcon,
 } from "@/components/auth/provider-icons";
 
 const ICONS: Record<OAuthProviderId, ComponentType<{ size?: number }>> = {
   google: GoogleIcon,
   github: GitHubIcon,
   discord: DiscordIcon,
-  vk: VKIcon,
+  telegram: TelegramIcon,
 };
 
 /** Кнопки входа через внешние сервисы. Показываем только настроенные провайдеры. */

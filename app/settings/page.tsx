@@ -111,7 +111,7 @@ async function SettingsContent() {
               Профиль
             </h2>
             <div className="mt-4">
-              <ProfileForm defaultName={user.name ?? ""} defaultImage={user.image ?? ""} />
+              <ProfileForm defaultName={user.name ?? ""} />
             </div>
           </section>
 

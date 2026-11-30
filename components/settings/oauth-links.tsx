@@ -11,7 +11,7 @@ import {
   DiscordIcon,
   GitHubIcon,
   GoogleIcon,
-  VKIcon,
+  TelegramIcon,
 } from "@/components/auth/provider-icons";
 import { linkOAuthAction, unlinkOAuthAction } from "@/lib/actions/oauth-link";
 import { prisma } from "@/lib/db";
@@ -22,7 +22,7 @@ const ICONS: Record<OAuthProviderId, ComponentType<{ size?: number }>> = {
   google: GoogleIcon,
   github: GitHubIcon,
   discord: DiscordIcon,
-  vk: VKIcon,
+  telegram: TelegramIcon,
 };
 
 /**
@@ -70,7 +70,7 @@ export async function OAuthLinks({
         Привязка соцсетей
       </h2>
       <p className="mt-1.5 text-sm text-stone-600">
-        Привяжите Google, GitHub, Discord или VK, чтобы входить на форум через удобный сервис.
+        Привяжите Google, GitHub, Discord или Telegram, чтобы входить на форум через удобный сервис.
         Отвязка последнего способа входа запрещена.
       </p>
 

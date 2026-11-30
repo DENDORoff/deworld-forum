@@ -32,10 +32,8 @@ function FormMessage({ state }: { state: SettingsFormState }) {
 
 export function ProfileForm({
   defaultName,
-  defaultImage,
 }: {
   defaultName: string;
-  defaultImage: string;
 }) {
   const [state, formAction, isPending] = useActionState(updateProfileAction, initialState);
 
@@ -55,23 +53,11 @@ export function ProfileForm({
           className="focus-ring mt-1.5 w-full rounded-xl border border-stone-200 px-4 py-2.5 text-base"
         />
       </div>
-      <div>
-        <label htmlFor="profile-image" className="text-sm font-semibold text-stone-800">
-          Ссылка на аватар <span className="font-normal text-stone-400">(необязательно)</span>
-        </label>
-        <input
-          id="profile-image"
-          name="image"
-          type="url"
-          maxLength={512}
-          defaultValue={defaultImage}
-          placeholder="https://…"
-          className="focus-ring mt-1.5 w-full rounded-xl border border-stone-200 px-4 py-2.5 text-base placeholder:text-stone-400"
-        />
-        <p className="mt-1 text-xs text-stone-400">
-          Только https. Пустое поле — аватар из инициалов.
-        </p>
-      </div>
+      <p className="mt-1 text-xs text-stone-500">
+        Аватар автоматически подтягивается из вашего привязанного Minecraft-аккаунта
+        (голова скина). Если ник не найден — используется рандомный скин.
+        Загрузка собственной картинки недоступна.
+      </p>
       <FormMessage state={state} />
       <button
         type="submit"
