@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { NavItem } from "@/lib/site-content";
-import { DISCORD_INVITE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 /** Навигация шапки: подсвечивает активную страницу (по usePathname). */
@@ -42,14 +41,6 @@ export function SiteNav({ items }: { items: NavItem[] }) {
           </Link>
         );
       })}
-      <a
-        href={DISCORD_INVITE}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="focus-ring rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-orange-50 hover:text-stone-900"
-      >
-        Discord
-      </a>
     </nav>
   );
 }

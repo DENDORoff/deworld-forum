@@ -53,7 +53,7 @@ export function SiteStatsPanel({
       aria-labelledby="site-stats-heading"
       className={cn(
         "rounded-2xl border p-5",
-        dark ? "border-white/10 bg-white/5" : "border-orange-100 bg-white shadow-sm",
+        dark ? "on-dark border-white/10 bg-white/5" : "border-orange-100 bg-white shadow-sm",
         compact && "p-4",
       )}
     >

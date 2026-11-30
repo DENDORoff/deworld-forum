@@ -175,7 +175,7 @@ export async function LandingContent() {
               <div className="mt-6">
                 <SiteStatsPanel initial={stats} tone="dark" />
               </div>
-              <p className="mt-3 text-center text-xs text-orange-100/60">
+              <p className="mt-3 text-center text-xs text-amber-200">
                 {members} участников · {topicCount} тем · {postCount} сообщений на форуме
               </p>
             </div>

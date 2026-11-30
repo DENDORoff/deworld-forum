@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { MessageCircle } from "lucide-react";
+import { Mail, MessageSquare, Play, Users } from "lucide-react";
 
 import {
   DISCORD_INVITE,
@@ -37,29 +37,43 @@ export async function SiteFooter() {
               </span>
               <span className="font-display text-xl text-amber-50">DEWORLD</span>
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-orange-100/70">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-orange-100">
               {tagline}
             </p>
             <CopyIpButton ip={MINECRAFT_HOST} dark className="mt-4" />
-            <div className="mt-4 flex items-center gap-2 text-xs text-orange-100/60">
-              <MessageCircle size={14} aria-hidden />
+            <div className="mt-4 flex items-center gap-3">
               <a
                 href={DISCORD_INVITE}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-amber-50 underline-offset-2 hover:underline"
+                aria-label="Сообщество в Discord"
+                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-300 transition-colors hover:bg-orange-500 hover:text-white"
               >
-                Сообщество в Discord
+                <MessageSquare size={20} aria-hidden />
               </a>
-              <span aria-hidden>·</span>
               <a
                 href={YOUTUBE_CHANNEL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-amber-50 underline-offset-2 hover:underline"
+                aria-label="YouTube-канал"
+                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-red-600/10 text-red-400 transition-colors hover:bg-red-600 hover:text-white"
               >
-                YouTube-канал
+                <Play size={20} aria-hidden />
               </a>
+              <a
+                href={`mailto:${requisites.emailPrivacy}`}
+                aria-label="Почта поддержки"
+                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-stone-500/10 text-stone-400 transition-colors hover:bg-stone-500 hover:text-white"
+              >
+                <Mail size={20} aria-hidden />
+              </a>
+              <Link
+                href="/"
+                aria-label="Главная страница"
+                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 transition-colors hover:bg-amber-500 hover:text-white"
+              >
+                <Users size={20} aria-hidden />
+              </Link>
             </div>
           </div>
 
@@ -110,7 +124,7 @@ export async function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-amber-100/10 pt-6 text-xs leading-relaxed text-orange-100/60">
+        <div className="mt-12 border-t border-amber-100/10 pt-6 text-xs leading-relaxed text-orange-100">
           <p>
             © 2026 {SITE_NAME} · DENDOR. Все права защищены. «Minecraft» является товарным
             знаком Mojang Studios. Проект не связан с Mojang или Microsoft.

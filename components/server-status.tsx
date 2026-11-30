@@ -64,7 +64,7 @@ export function ServerStatusCard() {
 
   if (state === "loading") {
     return (
-      <div aria-hidden className="rounded-2xl border border-white/10 bg-[#241608] p-5">
+      <div aria-hidden className="on-dark rounded-2xl border border-white/10 bg-[#241608] p-5">
         <div className="skeleton h-5 w-40 bg-amber-100/10" />
         <div className="skeleton mt-3 h-4 w-56 bg-amber-100/10" />
         <div className="skeleton mt-4 h-9 w-full bg-amber-100/10" />
@@ -74,7 +74,7 @@ export function ServerStatusCard() {
 
   if (state === "error") {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#241608] p-5 text-sm text-orange-100/85">
+      <div className="on-dark rounded-2xl border border-white/10 bg-[#241608] p-5 text-sm text-orange-100">
         <p className="font-semibold text-amber-100">Статус временно недоступен</p>
         <p className="mt-1">Не удалось получить данные о сервере. Попробуйте ещё раз.</p>
         <button
@@ -91,7 +91,7 @@ export function ServerStatusCard() {
 
   const online = status?.online;
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#241608] p-5 ring-1 ring-amber-400/10">
+    <div className="on-dark rounded-2xl border border-white/10 bg-[#241608] p-5 ring-1 ring-amber-400/10">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span
@@ -100,7 +100,7 @@ export function ServerStatusCard() {
             }`}
             aria-hidden
           />
-          <span className="text-sm font-semibold uppercase tracking-wider text-amber-200/80">
+          <span className="text-sm font-semibold uppercase tracking-wider text-amber-200">
             {online ? "Сервер онлайн" : "Сервер офлайн"}
           </span>
         </div>
@@ -108,7 +108,7 @@ export function ServerStatusCard() {
           type="button"
           onClick={() => load(true)}
           aria-label="Обновить статус сервера"
-          className="focus-ring rounded-lg p-2 text-orange-100/70 hover:bg-white/5 hover:text-amber-100"
+          className="focus-ring rounded-lg p-2 text-amber-200 hover:bg-white/5 hover:text-amber-100"
         >
           <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} aria-hidden />
         </button>
@@ -119,16 +119,16 @@ export function ServerStatusCard() {
           <MotdLines motd={status.motd} />
         </div>
       ) : online ? (
-        <p className="mt-3 text-sm text-orange-100/60">MOTD недоступен</p>
+        <p className="mt-3 text-sm text-amber-200">MOTD недоступен</p>
       ) : (
         <p role="status" className="mt-3 rounded-xl bg-red-400/10 px-3 py-2 text-sm text-red-100/90">
           {status?.error || "Сервер не отвечает. Попробуйте обновить статус позже."}
         </p>
       )}
 
-      <dl className="mt-4 grid grid-cols-3 gap-3 text-amber-50">
+      <dl className="mt-4 grid grid-cols-3 gap-3 text-amber-100">
         <div className="rounded-xl bg-white/5 px-3 py-2.5 ring-1 ring-white/5">
-          <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-orange-100/60">
+          <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-amber-200">
             <Users size={12} aria-hidden /> Онлайн
           </dt>
           <dd className="mt-1 font-display text-lg">
@@ -138,7 +138,7 @@ export function ServerStatusCard() {
           </dd>
         </div>
         <div className="rounded-xl bg-white/5 px-3 py-2.5 ring-1 ring-white/5">
-          <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-orange-100/60">
+          <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-amber-200">
             <Server size={12} aria-hidden /> Версия
           </dt>
           <dd className="mt-1 truncate font-display text-lg" title={status?.version ?? ""}>
@@ -146,7 +146,7 @@ export function ServerStatusCard() {
           </dd>
         </div>
         <div className="rounded-xl bg-white/5 px-3 py-2.5 ring-1 ring-white/5">
-          <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-orange-100/60">
+          <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-amber-200">
             <Wifi size={12} aria-hidden /> Пинг
           </dt>
           <dd className="mt-1 font-display text-lg">
@@ -155,7 +155,7 @@ export function ServerStatusCard() {
         </div>
       </dl>
 
-      <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-orange-100/70">
+      <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-amber-200">
         <Activity size={11} aria-hidden />
         {status?.host
           ? `${status.host}${status.port ? `:${status.port}` : ""} · `
