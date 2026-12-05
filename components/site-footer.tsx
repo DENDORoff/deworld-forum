@@ -28,7 +28,7 @@ export async function SiteFooter() {
             <Link href="/" className="focus-ring inline-flex items-center gap-2.5">
               <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-espresso-soft ring-1 ring-amber-400/20">
                 <Image
-                  src="/brand/dw-wordmark.webp"
+                  src="/brand/dw-new.png"
                   alt=""
                   width={40}
                   height={40}

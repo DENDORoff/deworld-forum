@@ -115,7 +115,7 @@ export function ServerStatusCard() {
       </div>
 
       {status?.motd ? (
-        <div className="mt-3 rounded-xl bg-black/35 px-4 py-3 ring-1 ring-white/5">
+        <div className="mt-3 rounded-xl bg-espresso/35 px-4 py-3 ring-1 ring-white/5">
           <MotdLines motd={status.motd} />
         </div>
       ) : online ? (

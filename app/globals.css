@@ -4,12 +4,12 @@
   --font-sans: var(--font-rubik), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-russo), var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
 
-  /* Тёплая «оранжево-песочная» палитра поверх Tailwind orange/amber */
+  /* Базовые тона (светлая тема) — тёплый офф-вайт без чистого белого */
   --color-cream: #fbf6ee;
   --color-sand: #f6ede1;
   --color-espresso: #241a11;
   --color-espresso-soft: #38291a;
-  /* Основные CTA: контраст с белым текстом не ниже 4.5:1 */
+  /* Основной CTA-цвет — контраст с белым текстом не ниже 4.5:1 */
   --color-orange-500: #c2410c;
 }
 
@@ -25,125 +25,122 @@ body {
 }
 
 /*
- * Тёмная тема. Переопределяем токены Tailwind, поэтому все существующие
- * утилиты (bg-white, text-stone-900, border-orange-100 …) меняются вместе
- * с палитрой. Значения подобраны без чистого чёрного и с приглушённой
- * насыщенностью, чтобы долгое использование не утомляло глаза.
+ * Тёмная тема — отдельная палитра, а не инверсия светлой.
+ * Глубокие тёплые оттенки вместо чистого чёрного, насыщенность в диапазоне
+ * 200–500 тонов, чтобы интерьер не утомлял глаза при длительном использовании.
  */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-cream: #211f24;
-  --color-sand: #2a2623;
-  --color-espresso: #241a11;
-  --color-espresso-soft: #38291a;
+  --color-cream: #1c1610;
+  --color-sand: #2a2118;
+  --color-espresso: #1c1610;
+  --color-espresso-soft: #2a2118;
 
-  --color-white: #19181d;
-  --color-stone-50: #201f24;
-  --color-stone-100: #27252b;
-  --color-stone-200: #343139;
-  --color-stone-300: #443f49;
-  --color-stone-400: #928c98;
-  --color-stone-500: #aaa4af;
-  --color-stone-600: #c0bac5;
-  --color-stone-700: #d3ced8;
-  --color-stone-800: #e4dfe7;
-  --color-stone-900: #f3eff4;
-  --color-stone-950: #fbf8fc;
+  /* Фон и поверхности — тёплый тёмный, не чистый чёрный */
+  --color-white: #1c1610;
+  --color-stone-50: #2a2118;
+  --color-stone-100: #382c22;
+  --color-stone-200: #4a3c2f;
+  --color-stone-300: #6b5947;
+  --color-stone-400: #9c846c;
+  --color-stone-500: #b9a892;
+  --color-stone-600: #d2c4b6;
+  --color-stone-700: #e8ddd2;
+  --color-stone-800: #f0e8dc;
+  --color-stone-900: #f8f4ee;
+  --color-stone-950: #fdfaf6;
 
-  --color-orange-50: #2b211e;
-  --color-orange-100: #38291f;
-  --color-orange-200: #4d3626;
-  --color-orange-300: #735137;
-  --color-orange-400: #cf9163;
-  --color-orange-500: #a85426;
+  /* Оранжевая палитра для тёмной темы — приглушённая, насыщенность 200-500 */
+  --color-orange-50: #3a2418;
+  --color-orange-100: #523322;
+  --color-orange-200: #734e38;
+  --color-orange-300: #9c6e50;
+  --color-orange-400: #c28c70;
+  --color-orange-500: #c2410c;
   --color-orange-600: #d99a6b;
   --color-orange-700: #e8b890;
   --color-orange-800: #f3d3b3;
   --color-orange-900: #fae6cf;
   --color-orange-950: #fff4e6;
 
-  --color-amber-50: #2d2519;
-  --color-amber-100: #3b2f1c;
-  --color-amber-200: #524124;
-  --color-amber-300: #8b6d33;
-  --color-amber-400: #d3ab67;
+  /* Amber для тёмной темы */
+  --color-amber-50: #3d2a14;
+  --color-amber-100: #5a3d1e;
+  --color-amber-200: #825a2e;
+  --color-amber-300: #b37d42;
+  --color-amber-400: #d99e5c;
   --color-amber-500: #d3a25c;
   --color-amber-600: #e3b775;
   --color-amber-700: #eecb9a;
   --color-amber-800: #f6ddba;
   --color-amber-900: #fbebd2;
 
-  --color-red-50: #2d1d20;
-  --color-red-100: #3c2428;
-  --color-red-200: #5a2f34;
-  --color-red-300: #93474c;
-  --color-red-400: #e07b7f;
-  --color-red-500: #d86a6e;
-  --color-red-600: #c62d31;
+  /* Красный для тёмной темы — деструктивные действия */
+  --color-red-50: #3d2122;
+  --color-red-100: #5a2e2f;
+  --color-red-200: #824546;
+  --color-red-300: #b35e5f;
+  --color-red-400: #d97c7c;
+  --color-red-500: #c62d31;
+  --color-red-600: #e07b7f;
   --color-red-700: #f2abae;
   --color-red-800: #f8cbcd;
   --color-red-900: #fde7e8;
 
-  --color-emerald-50: #172823;
-  --color-emerald-100: #1d392f;
-  --color-emerald-200: #285743;
-  --color-emerald-300: #3c8664;
-  --color-emerald-400: #6cc39a;
+  /* Зелёный для тёмной темы — успешные действия */
+  --color-emerald-50: #1e3328;
+  --color-emerald-100: #2d4a38;
+  --color-emerald-200: #42664f;
+  --color-emerald-300: #5e866d;
+  --color-emerald-400: #7da38a;
   --color-emerald-500: #59b98f;
   --color-emerald-600: #7ccfa8;
   --color-emerald-700: #a3ddc0;
   --color-emerald-800: #c8ecd8;
   --color-emerald-900: #e6f7ee;
 
-  --color-sky-50: #1a252f;
-  --color-sky-100: #21394a;
-  --color-sky-200: #2c536b;
-  --color-sky-300: #4b84a6;
-  --color-sky-400: #7fb6d4;
+  /* Синий для тёмной темы — серьёзные действия */
+  --color-sky-50: #1e2d3d;
+  --color-sky-100: #2d435a;
+  --color-sky-200: #42617f;
+  --color-sky-300: #5e84a9;
+  --color-sky-400: #7da6c8;
   --color-sky-500: #74a9c8;
   --color-sky-600: #96c2dc;
   --color-sky-700: #b9d8e9;
   --color-sky-800: #d8ebf5;
-
-  --color-violet-50: #222030;
-  --color-violet-100: #302c45;
-  --color-violet-200: #453e66;
-  --color-violet-300: #6d5f9e;
-  --color-violet-400: #a693d3;
-  --color-violet-500: #9a86cb;
-  --color-violet-600: #b6a4dd;
-  --color-violet-700: #d0c4ea;
-  --color-violet-800: #e6ddf4;
 }
 
-/* Белый остаётся белым только там, где это реально белый цвет / обводка. */
-[data-theme="dark"] .text-white { color: #fbf8f4; }
-[data-theme="dark"] .border-white { border-color: rgba(251, 248, 244, 0.24); }
-[data-theme="dark"] .ring-white { --tw-ring-color: rgba(251, 248, 244, 0.24); }
-[data-theme="dark"] .bg-white\/5 { background-color: rgba(251, 248, 244, 0.05); }
-[data-theme="dark"] .bg-white\/10 { background-color: rgba(251, 248, 244, 0.1); }
-[data-theme="dark"] .bg-white\/15 { background-color: rgba(251, 248, 244, 0.15); }
-[data-theme="dark"] .bg-white\/20 { background-color: rgba(251, 248, 244, 0.2); }
-[data-theme="dark"] .bg-white\/40 { background-color: rgba(251, 248, 244, 0.4); }
+/*
+ * Белый остаётся белым только там, где это реально белый цвет / обводка.
+ */
+[data-theme="dark"] .text-white { color: #f8f4ee; }
+[data-theme="dark"] .border-white { border-color: rgba(248, 244, 238, 0.24); }
+[data-theme="dark"] .ring-white { --tw-ring-color: rgba(248, 244, 238, 0.24); }
+[data-theme="dark"] .bg-white\/5 { background-color: rgba(248, 244, 238, 0.05); }
+[data-theme="dark"] .bg-white\/10 { background-color: rgba(248, 244, 238, 0.1); }
+[data-theme="dark"] .bg-white\/15 { background-color: rgba(248, 244, 238, 0.15); }
+[data-theme="dark"] .bg-white\/20 { background-color: rgba(248, 244, 238, 0.2); }
+[data-theme="dark"] .bg-white\/40 { background-color: rgba(248, 244, 238, 0.4); }
 
 /*
  * Блоки с собственным тёмным фоном (футер, сервер, финальный CTA):
  * текст и обводки должны оставаться светлыми и в тёмной теме.
  */
 [data-theme="dark"] .on-dark {
-  --color-stone-300: #b5aebb;
-  --color-stone-400: #c2bbc7;
-  --color-stone-500: #d0cad4;
-  --color-stone-600: #ddd8e0;
-  --color-orange-100: #f3ddc6;
-  --color-orange-200: #e7c39d;
-  --color-orange-300: #dfae83;
-  --color-amber-50: #f8f1e6;
-  --color-amber-100: #f4e7d1;
-  --color-amber-200: #ead3ad;
-  --color-amber-300: #dfb87c;
-  --color-amber-400: #d9ac6c;
+  --color-stone-300: #b9a892;
+  --color-stone-400: #d2c4b6;
+  --color-stone-500: #e8ddd2;
+  --color-stone-600: #f0e8dc;
+  --color-orange-100: #f3d3b3;
+  --color-orange-200: #fae6cf;
+  --color-orange-300: #fff4e6;
+  --color-amber-50: #f8f4ee;
+  --color-amber-100: #fdfaf6;
+  --color-amber-200: #fbf6ee;
+  --color-amber-300: #f6ede1;
+  --color-amber-400: #f1e0c5;
 }
 
 /*
@@ -222,7 +219,7 @@ body {
   outline: none;
 }
 .focus-ring:focus-visible {
-  outline: 2px solid #f97316;
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
   border-radius: 0.5rem;
 }
@@ -239,7 +236,7 @@ body {
   border-radius: 0.5rem;
 }
 [data-theme="dark"] .skeleton {
-  background: linear-gradient(100deg, #27252b 20%, #343139 40%, #27252b 60%);
+  background: linear-gradient(100deg, #2a2118 20%, #382c22 40%, #2a2118 60%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -147,7 +147,7 @@ export function YouTubeCarousel() {
 
   return (
     <div>
-      <div className="overflow-hidden rounded-2xl border border-orange-100 bg-black shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-orange-100 bg-espresso shadow-sm">
         <iframe
           key={current.videoId}
           src={`https://www.youtube-nocookie.com/embed/${current.videoId}?rel=0`}
@@ -203,7 +203,7 @@ export function YouTubeCarousel() {
                     loading="lazy"
                     className="h-full w-full object-cover"
                   />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity group-hover:opacity-100">
+                  <span className="absolute inset-0 flex items-center justify-center bg-espresso/20 opacity-0 transition-opacity group-hover:opacity-100">
                     <Play size={22} className="text-white drop-shadow" fill="currentColor" aria-hidden />
                   </span>
                 </span>

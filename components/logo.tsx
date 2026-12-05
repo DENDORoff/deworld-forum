@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
-/** Логотип DEWORLD: фирменный аватар «DW» в стиле кубика Minecraft + словесный знак. */
+/** Логотип DEWORLD: фирменный рисунок + словесный знак. */
 export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <Link
@@ -13,7 +13,7 @@ export function Logo({ className, compact = false }: { className?: string; compa
     >
       <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-espresso ring-1 ring-orange-200/40 transition-transform duration-200 group-hover:scale-[1.03]">
         <Image
-          src="/brand/dw-avatar.svg"
+          src="/brand/dw-new.png"
           alt="DEWORLD"
           width={40}
           height={40}
