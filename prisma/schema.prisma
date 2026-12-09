@@ -53,6 +53,7 @@ model User {
 
   accounts          Account[]
   sessions          Session[]
+  webauthnKeys      WebauthnKey[]
 
   topics            Topic[]
   posts             Post[]
@@ -106,6 +107,22 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
+  ipAddress    String?
+  userAgent    String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model WebauthnKey {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String   /// Пользовательское имя ключа: "Windows Hello", "iPhone" …
+  publicKey   String   @db.Text /// Base64-кодированный открытый ключ
+  counter     Int      @default(0)
+  createdAt   DateTime @default(now())
+  lastUsedAt  DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

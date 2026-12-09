@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { KeyRound, Link2, Palette, ShieldCheck, Sword, UserRound, Trash2, UserCog } from "lucide-react";
+import { KeyRound, Link2, Palette, ShieldCheck, Sword, UserRound, Trash2, UserCog, Monitor } from "lucide-react";
 import QRCode from "qrcode";
 
 import { getServerSession } from "@/lib/server-auth";
@@ -15,6 +15,7 @@ import { MinecraftSection } from "@/components/settings/minecraft-section";
 import { DangerZone } from "@/components/settings/danger-zone";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { OAuthLinks } from "@/components/settings/oauth-links";
+import { listUserSessions, deleteSessionByIdAction, deleteAllSessionsAction } from "@/lib/actions/settings";
 
 export const metadata: Metadata = {
   title: "Настройки аккаунта",
@@ -27,6 +28,7 @@ const SECTIONS = [
   { id: "login", label: "Логин и пароль", icon: KeyRound },
   { id: "security", label: "Двухфакторная аутентификация", icon: ShieldCheck },
   { id: "minecraft", label: "Minecraft-аккаунт", icon: Sword },
+  { id: "sessions", label: "Активные сессии", icon: Monitor },
   { id: "oauth", label: "Соцсети", icon: Link2 },
   { id: "appearance", label: "Тема оформления", icon: Palette },
   { id: "danger", label: "Опасная зона", icon: Trash2 },
@@ -58,6 +60,8 @@ async function SettingsContent() {
     },
   });
   if (!user) redirect("/api/auth/signout");
+
+  const userSessions = await listUserSessions();
 
   // QR-код показываем только на шаге подтверждения (секрет есть, 2FA ещё не включена)
   let qrDataUrl: string | null = null;
@@ -136,6 +140,55 @@ async function SettingsContent() {
             </h2>
             <div className="mt-4">
               <MinecraftSection enabled={limboAuthEnabled()} minecraftUsername={user.minecraftUsername} />
+            </div>
+          </section>
+
+          <section id="sessions" aria-labelledby="sessions-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+            <h2 id="sessions-heading" className="font-display text-lg text-stone-900">
+              Активные сессии
+            </h2>
+            <p className="mt-1 text-sm text-stone-600">
+              Все сессии вашего аккаунта. Завершите подозрительные или все сразу.
+            </p>
+            <div className="mt-4 space-y-2">
+              {userSessions.length === 0 ? (
+                <p className="text-sm text-stone-500">Активных сессий не найдено.</p>
+              ) : (
+                userSessions.map((s) => (
+                  <form
+                    key={s.id}
+                    action={deleteSessionByIdAction}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-stone-100 bg-white p-3 dark:border-stone-700 dark:bg-stone-900/40"
+                  >
+                    <input type="hidden" name="sessionId" value={s.id} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
+                        {s.userAgent || "Неизвестное устройство"}
+                      </p>
+                      <p className="text-xs text-stone-500 dark:text-stone-400">
+                        {s.ipAddress || "Неизвестный IP"} ·
+                        {new Date(s.expires).toLocaleString("ru-RU")}
+                      </p>
+                    </div>
+                    <button
+                      type="submit"
+                      className="focus-ring inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 transition-colors hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-900/20"
+                    >
+                      Завершить
+                    </button>
+                  </form>
+                ))
+              )}
+            </div>
+            <div className="mt-4">
+              <form action={deleteAllSessionsAction}>
+                <button
+                  type="submit"
+                  className="focus-ring inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 transition-colors hover:bg-red-100 dark:hover:bg-red-900/30"
+                >
+                  Завершить все сессии
+                </button>
+              </form>
             </div>
           </section>
 

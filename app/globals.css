@@ -243,3 +243,47 @@ body {
   html { scroll-behavior: auto; }
   .skeleton { animation: none; }
 }
+
+/* Кастомный скроллбар — без фона, тонкий ползунок с плавной анимацией */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 132, 108, 0.4);
+  border-radius: 4px;
+  transition: background 0.2s ease, width 0.2s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 132, 108, 0.7);
+  width: 10px;
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(156, 132, 108, 0.5);
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 132, 108, 0.8);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Кастомное выделение текста — тёплый оранжевый */
+::selection {
+  background: rgba(194, 65, 12, 0.3);
+  color: inherit;
+}
+
+/* Плавная прокрутка с инерцией */
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skeleton { animation: none; }
+}

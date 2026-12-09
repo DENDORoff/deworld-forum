@@ -11,23 +11,23 @@ import {
 } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-const ICONS = { system: Monitor, light: Sun, dark: Moon } as const;
+const ICONS = { system: Monitor, dark: Moon } as const;
 
 function applyTheme(choice: ThemeChoice) {
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const effective = choice === "system" ? (prefersDark ? "dark" : "light") : choice;
+  const effective = choice === "system" ? (prefersDark ? "dark" : "dark") : choice;
   document.documentElement.dataset.themeChoice = choice;
   document.documentElement.dataset.theme = effective;
 }
 
-/** Переключатель темы: системная / светлая / тёмная. */
+/** Переключатель темы: системная / тёмная. */
 export function ThemeToggle() {
   const [choice, setChoice] = useState<ThemeChoice>("system");
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "system" || stored === "light" || stored === "dark") {
+    if (stored === "system" || stored === "dark") {
       applyTheme(stored);
       queueMicrotask(() => setChoice(stored));
     }
@@ -56,9 +56,10 @@ export function ThemeToggle() {
           Оформление
         </legend>
         <p className="mt-1 text-sm text-stone-500">
-          «Системная» следует настройкам вашего устройства и меняется автоматически.
+          «Системная» следует настройкам вашего устройства. В тёмной теме интерфейс
+          использует тёплые оттенки вместо чистого чёрного.
         </p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {THEME_CHOICES.map((value) => {
             const Icon = ICONS[value];
             const active = choice === value;
