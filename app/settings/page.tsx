@@ -15,6 +15,7 @@ import { MinecraftSection } from "@/components/settings/minecraft-section";
 import { DangerZone } from "@/components/settings/danger-zone";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { OAuthLinks } from "@/components/settings/oauth-links";
+import { WebauthnSection } from "@/components/settings/webauthn-section";
 import { listUserSessions, deleteSessionByIdAction, deleteAllSessionsAction } from "@/lib/actions/settings";
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ const SECTIONS = [
   { id: "security", label: "Двухфакторная аутентификация", icon: ShieldCheck },
   { id: "minecraft", label: "Minecraft-аккаунт", icon: Sword },
   { id: "sessions", label: "Активные сессии", icon: Monitor },
+  { id: "webauthn", label: "Ключи доступа (Passkeys)", icon: ShieldCheck },
   { id: "oauth", label: "Соцсети", icon: Link2 },
   { id: "appearance", label: "Тема оформления", icon: Palette },
   { id: "danger", label: "Опасная зона", icon: Trash2 },
@@ -140,6 +142,15 @@ async function SettingsContent() {
             </h2>
             <div className="mt-4">
               <MinecraftSection enabled={limboAuthEnabled()} minecraftUsername={user.minecraftUsername} />
+            </div>
+          </section>
+
+          <section id="webauthn" aria-labelledby="webauthn-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+            <h2 id="webauthn-heading" className="font-display text-lg text-stone-900">
+              Ключи доступа (Passkeys)
+            </h2>
+            <div className="mt-4">
+              <WebauthnSection />
             </div>
           </section>
 
