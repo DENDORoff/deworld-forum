@@ -7,6 +7,8 @@ import { AlertCircle, Eye, EyeOff, Loader2, ShieldCheck, UserPlus } from "lucide
 import { registerAction, type AuthFormState } from "@/lib/actions/auth";
 import { cn } from "@/lib/utils";
 import { Turnstile } from "@/components/turnstile";
+import { FormField } from "@/components/ui/form-field";
+import { FormInput } from "@/components/ui/form-input";
 
 const initialState: AuthFormState = { status: "idle" };
 
@@ -30,11 +32,13 @@ export function SignUpForm() {
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      <div>
-        <label htmlFor="username" className="text-sm font-semibold text-stone-800">
-          Логин на форуме
-        </label>
-        <input
+      <FormField
+        id="username"
+        label="Логин на форуме"
+        hint="Латиница, цифры и «_», 3–24 символа"
+        error={Boolean(fieldErrors.username)}
+      >
+        <FormInput
           id="username"
           name="username"
           type="text"
@@ -46,22 +50,21 @@ export function SignUpForm() {
           onChange={(event) => setUsername(event.target.value)}
           aria-invalid={Boolean(fieldErrors.username)}
           aria-describedby={fieldErrors.username ? "username-error" : undefined}
-          className="focus-ring mt-1.5 w-full rounded-xl border border-stone-200 px-4 py-3 text-base placeholder:text-stone-400"
         />
-        {fieldErrors.username ? (
-          <p id="username-error" role="alert" className="mt-1 text-xs text-red-600">
-            {fieldErrors.username}
-          </p>
-        ) : (
-          <p className="mt-1 text-xs text-stone-400">Латиница, цифры и «_», 3–24 символа</p>
-        )}
-      </div>
+      </FormField>
+      {fieldErrors.username && (
+        <p id="username-error" role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          {fieldErrors.username}
+        </p>
+      )}
 
-      <div>
-        <label htmlFor="reg-email" className="text-sm font-semibold text-stone-800">
-          Email
-        </label>
-        <input
+      <FormField
+        id="reg-email"
+        label="Email"
+        hint="Будет использоваться для входа и восстановления доступа"
+        error={Boolean(fieldErrors.email)}
+      >
+        <FormInput
           id="reg-email"
           name="email"
           type="email"
@@ -72,21 +75,22 @@ export function SignUpForm() {
           onChange={(event) => setEmail(event.target.value)}
           aria-invalid={Boolean(fieldErrors.email)}
           aria-describedby={fieldErrors.email ? "email-error" : undefined}
-          className="focus-ring mt-1.5 w-full rounded-xl border border-stone-200 px-4 py-3 text-base placeholder:text-stone-400"
         />
-        {fieldErrors.email && (
-          <p id="email-error" role="alert" className="mt-1 text-xs text-red-600">
-            {fieldErrors.email}
-          </p>
-        )}
-      </div>
+      </FormField>
+      {fieldErrors.email && (
+        <p id="email-error" role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          {fieldErrors.email}
+        </p>
+      )}
 
-      <div>
-        <label htmlFor="reg-password" className="text-sm font-semibold text-stone-800">
-          Пароль
-        </label>
-        <div className="relative mt-1.5">
-          <input
+      <FormField
+        id="reg-password"
+        label="Пароль"
+        hint="Минимум 8 символов, хотя бы одна буква и одна цифра"
+        error={Boolean(fieldErrors.password)}
+      >
+        <div className="relative">
+          <FormInput
             id="reg-password"
             name="password"
             type={showPassword ? "text" : "password"}
@@ -96,13 +100,12 @@ export function SignUpForm() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             aria-invalid={Boolean(fieldErrors.password)}
-            className="focus-ring w-full rounded-xl border border-stone-200 px-4 py-3 pr-12 text-base placeholder:text-stone-400"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
-            className="focus-ring absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-stone-400 hover:text-stone-700"
+            className="focus-ring absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-stone-400 hover:text-stone-700 dark:text-stone-300 dark:hover:text-stone-100"
           >
             {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
           </button>
@@ -114,6 +117,7 @@ export function SignUpForm() {
               className={cn(
                 "flex items-center gap-1 text-xs",
                 check.ok ? "text-emerald-700" : "text-stone-400",
+                "dark:text-emerald-400 dark:text-stone-500",
               )}
             >
               <ShieldCheck size={12} aria-hidden />
@@ -122,15 +126,15 @@ export function SignUpForm() {
           ))}
         </ul>
         {fieldErrors.password && (
-          <p role="alert" className="mt-1 text-xs text-red-600">
+          <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
             {fieldErrors.password}
           </p>
         )}
-      </div>
+      </FormField>
 
-      <fieldset className="space-y-2 rounded-xl border border-stone-100 bg-stone-50/60 p-4">
+      <fieldset className="space-y-2 rounded-xl border border-stone-100 bg-stone-50/60 p-4 dark:border-stone-700 dark:bg-stone-900/40">
         <legend className="sr-only">Согласия</legend>
-        <label htmlFor="consent" className="flex cursor-pointer items-start gap-3 text-sm text-stone-700">
+        <label htmlFor="consent" className="flex cursor-pointer items-start gap-3 text-sm text-stone-700 dark:text-stone-200">
           <input
             id="consent"
             name="consent"
@@ -141,17 +145,17 @@ export function SignUpForm() {
           />
           <span>
             Я соглашаюсь с{" "}
-            <Link href="/legal/terms" className="font-semibold text-orange-800 hover:underline" target="_blank">
+            <Link href="/legal/terms" className="font-semibold text-orange-800 hover:underline dark:text-orange-400" target="_blank">
               Условиями использования
             </Link>{" "}
             и{" "}
-            <Link href="/legal/consent" className="font-semibold text-orange-800 hover:underline" target="_blank">
+            <Link href="/legal/consent" className="font-semibold text-orange-800 hover:underline dark:text-orange-400" target="_blank">
               политикой обработки персональных данных
             </Link>
             <span aria-hidden="true"> *</span>
           </span>
         </label>
-        <label htmlFor="ageConsent" className="flex cursor-pointer items-start gap-3 text-sm text-stone-700">
+        <label htmlFor="ageConsent" className="flex cursor-pointer items-start gap-3 text-sm text-stone-700 dark:text-stone-200">
           <input
             id="ageConsent"
             name="ageConsent"
@@ -168,7 +172,7 @@ export function SignUpForm() {
       </fieldset>
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-4 py-3 text-sm text-red-800 dark:text-red-300">
           <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
           {state.message}
         </p>

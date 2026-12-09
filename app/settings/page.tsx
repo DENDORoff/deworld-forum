@@ -96,12 +96,6 @@ async function SettingsContent() {
               </li>
             ))}
           </ul>
-          <Link
-            href={user.username ? `/profile/${user.username}` : "/profile"}
-            className="focus-ring mt-4 hidden rounded-xl border border-orange-100 bg-orange-50/50 px-4 py-3 text-sm font-semibold text-orange-900 transition-colors hover:bg-orange-50 lg:block"
-          >
-            Открыть мой профиль →
-          </Link>
         </nav>
 
         {/* Секции */}
@@ -164,6 +158,15 @@ async function SettingsContent() {
               <DangerZone />
             </div>
           </section>
+
+          <div className="mt-8">
+            <Link
+              href={user.username ? `/profile/${user.username}` : "/profile"}
+              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-orange-100 bg-orange-50/50 px-4 py-3 text-sm font-semibold text-orange-900 transition-colors hover:bg-orange-50"
+            >
+              Открыть мой профиль →
+            </Link>
+          </div>
         </div>
       </div>
     </section>

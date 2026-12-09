@@ -45,11 +45,6 @@ const securityHeaders: Record<string, string> = {
 export default auth(function proxy(request: NextRequest & { auth: unknown }) {
   const { pathname } = request.nextUrl;
 
-  // На production админ-панель полностью отключена.
-  if (!isDev && pathname.startsWith("/admin")) {
-    return NextResponse.redirect(new URL("/", request.nextUrl));
-  }
-
   // Оптимистичная защита: /admin — роль MODERATOR/ADMIN; /settings — любой авторизованный
   const protectedPath = pathname.startsWith("/admin")
     ? ("staff" as const)

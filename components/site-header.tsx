@@ -34,7 +34,7 @@ export async function SiteHeader() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              {isStaff && process.env.NODE_ENV !== "production" && (
+              {isStaff && (
                 <Link
                   href="/admin"
                   title="Админ-панель"

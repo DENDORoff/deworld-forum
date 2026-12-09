@@ -5,6 +5,9 @@ import { AlertCircle, Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 
 import { signInAction, type AuthFormState } from "@/lib/actions/auth";
 import { Turnstile } from "@/components/turnstile";
+import { FormField } from "@/components/ui/form-field";
+import { FormInput } from "@/components/ui/form-input";
+import { FormButton } from "@/components/ui/form-button";
 
 const initialState: AuthFormState = { status: "idle" };
 
@@ -29,11 +32,12 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
     <form action={formAction} className="space-y-4" noValidate>
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
-      <div>
-        <label htmlFor="email" className="text-sm font-semibold text-stone-800">
-          Email
-        </label>
-        <input
+      <FormField
+        id="email"
+        label="Email"
+        hint="Вы будете использовать его для входа и восстановления доступа"
+      >
+        <FormInput
           id="email"
           name="email"
           type="email"
@@ -42,16 +46,16 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
           placeholder="you@example.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="focus-ring mt-1.5 w-full rounded-xl border border-stone-200 px-4 py-3 text-base placeholder:text-stone-400"
         />
-      </div>
+      </FormField>
 
-      <div>
-        <label htmlFor="password" className="text-sm font-semibold text-stone-800">
-          Пароль
-        </label>
-        <div className="relative mt-1.5">
-          <input
+      <FormField
+        id="password"
+        label="Пароль"
+        hint="Минимум 8 символов, буквы и цифры"
+      >
+        <div className="relative">
+          <FormInput
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
@@ -60,25 +64,25 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
             placeholder="Ваш пароль"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="focus-ring w-full rounded-xl border border-stone-200 px-4 py-3 pr-12 text-base placeholder:text-stone-400"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
-            className="focus-ring absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-stone-400 hover:text-stone-700"
+            className="focus-ring absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-stone-400 hover:text-stone-700 dark:text-stone-300 dark:hover:text-stone-100"
           >
             {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
           </button>
         </div>
-      </div>
+      </FormField>
 
       {showTotp ? (
-        <div>
-          <label htmlFor="totp" className="text-sm font-semibold text-stone-800">
-            Код из приложения-аутентификатора
-          </label>
-          <input
+        <FormField
+          id="totp"
+          label="Код из приложения-аутентификатора"
+          hint="Откройте Google Authenticator / Aegis и введите 6-значный код"
+        >
+          <FormInput
             id="totp"
             name="totp"
             type="text"
@@ -89,24 +93,21 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
             placeholder="123456"
             value={totp}
             onChange={(event) => setTotp(event.target.value)}
-            className="focus-ring mt-1.5 w-full rounded-xl border border-orange-300 bg-orange-50/40 px-4 py-3 text-base tracking-[0.3em] placeholder:text-stone-400"
+            className="border-orange-300 bg-orange-50/40 dark:border-orange-700 dark:bg-orange-900/10 tracking-[0.3em]"
           />
-          <p className="mt-1 text-xs text-stone-500">
-            Откройте Google Authenticator / Aegis и введите 6-значный код.
-          </p>
-        </div>
+        </FormField>
       ) : (
         <button
           type="button"
           onClick={() => setShowTotp(true)}
-          className="focus-ring text-xs font-medium text-stone-500 underline underline-offset-2 hover:text-orange-700"
+          className="focus-ring text-xs font-medium text-stone-500 underline underline-offset-2 hover:text-orange-700 dark:text-stone-400 dark:hover:text-orange-400"
         >
           У меня включена двухфакторная аутентификация
         </button>
       )}
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-4 py-3 text-sm text-red-800 dark:text-red-300">
           <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
           {state.message}
         </p>
