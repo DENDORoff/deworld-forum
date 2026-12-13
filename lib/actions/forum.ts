@@ -94,8 +94,21 @@ export async function createTopicAction(
   // Премиум-ограничение: и на раздел, и на премиум-тему
   const dbUser = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { premiumUntil: true, role: true },
+    select: { premiumUntil: true, role: true, emailVerified: true },
   });
+
+  // Неподтверждённый email: одна тема в сутки.
+  if (!dbUser?.emailVerified) {
+    const daily = rateLimit(`topic-unverified:${user.id}`, 1, 24 * 60 * 60 * 1000);
+    if (!daily.success) {
+      return {
+        ok: false,
+        error:
+          "Подтвердите email, чтобы создавать больше тем. Письмо можно отправить из плашки вверху страницы.",
+      };
+    }
+  }
+
   const premium = isPremiumActive(dbUser);
   if (category.premiumOnly && !premium && dbUser?.role === "USER") {
     return { ok: false, error: "Этот раздел доступен только премиум-подписчикам" };
@@ -175,8 +188,21 @@ export async function createPostAction(
 
   const dbUser = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { premiumUntil: true, role: true },
+    select: { premiumUntil: true, role: true, emailVerified: true },
   });
+
+  // Неподтверждённый email: не больше трёх ответов в сутки.
+  if (!dbUser?.emailVerified) {
+    const daily = rateLimit(`post-unverified:${user.id}`, 3, 24 * 60 * 60 * 1000);
+    if (!daily.success) {
+      return {
+        ok: false,
+        error:
+          "Подтвердите email, чтобы отвечать без ограничений. Письмо можно отправить из плашки вверху страницы.",
+      };
+    }
+  }
+
   const premium = isPremiumActive(dbUser);
   const isStaff = dbUser && dbUser.role !== "USER";
   const premiumRequired = topic.premiumOnly || topic.category.premiumOnly;

@@ -5,7 +5,32 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
-/** Аватар пользователя: картинка (скин/OAuth), иначе инициалы на тёплом градиенте. */
+/**
+ * Детерминированный «UUID» из строки — стабильный рандомный скин для ников,
+ * которых нет в Mojang. Один и тот же пользователь всегда получает одну голову.
+ */
+function deterministicUuid(seed: string): string {
+  let hash = 2166136261;
+  let out = "";
+  for (let round = 0; round < 4; round++) {
+    for (let index = 0; index < seed.length; index++) {
+      hash ^= seed.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    out += (hash >>> 0).toString(16).padStart(8, "0");
+  }
+  return out.slice(0, 32);
+}
+
+/**
+ * Аватар пользователя.
+ *
+ * Приоритет источников:
+ *  1. сохранённая картинка (скин или OAuth-аватар);
+ *  2. голова скина по нику профиля/Minecraft через mc-heads;
+ *  3. детерминированный «рандомный» скин (ник не найден);
+ *  4. инициалы, если все картинки недоступны.
+ */
 export function UserAvatar({
   name,
   username,
@@ -19,9 +44,23 @@ export function UserAvatar({
   size?: number;
   className?: string;
 }) {
-  // Битая ссылка (в т.ч. скин недоступного ника) → инициалы вместо иконки.
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const src = image && image !== failedSrc ? image : null;
+  // Счётчик неудачных изображений привязан к «личности» аватара: при смене
+  // пользователя каскад начинается заново без setState в эффекте.
+  const [failed, setFailed] = useState<Record<string, number>>({});
+
+  const nick = (username ?? name ?? "").trim();
+  const stored = image?.trim() || null;
+  const identity = `${stored ?? ""}|${nick}`;
+  const stage = failed[identity] ?? 0;
+
+  const sources: Array<string | null> = [
+    stored,
+    nick ? `https://mc-heads.net/avatar/${encodeURIComponent(nick)}/${size}` : null,
+    nick
+      ? `https://crafatar.com/avatars/${deterministicUuid(nick)}?size=${size}&overlay`
+      : null,
+  ];
+  const src = sources[stage] ?? null;
 
   const label = (name ?? username ?? "?").trim();
   const initials = label
@@ -41,7 +80,9 @@ export function UserAvatar({
         height={size}
         // Аватары внешние и маленькие: отдаём как есть, без /_next/image.
         unoptimized
-        onError={() => setFailedSrc(src)}
+        onError={() =>
+          setFailed((prev) => ({ ...prev, [identity]: (prev[identity] ?? 0) + 1 }))
+        }
         className={cn("rounded-xl object-cover ring-1 ring-orange-100", className)}
       />
     );

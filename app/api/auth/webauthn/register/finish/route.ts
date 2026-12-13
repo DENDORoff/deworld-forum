@@ -2,16 +2,15 @@
  * WebAuthn регистрация — шаг 2: проверка attestation и сохранение ключа.
  */
 import { verifyRegistrationResponse } from "@simplewebauthn/server";
+import type { RegistrationResponseJSON } from "@simplewebauthn/server";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { getServerSession } from "@/lib/server-auth";
 import { prisma } from "@/lib/db";
+import { webauthnConfig } from "@/lib/webauthn";
 
-const RP_ID = process.env.NEXT_PUBLIC_SITE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SITE_URL).hostname
-  : "localhost";
-const ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const CHALLENGE_COOKIE = "webauthn_registration_challenge";
 
 export async function POST(req: Request): Promise<Response> {
   const session = await getServerSession();
@@ -19,29 +18,53 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
 
-  const body: any = await req.json();
-  const challenge = (await cookies()).get("webauthn_registration_challenge")?.value;
-
+  const challenge = (await cookies()).get(CHALLENGE_COOKIE)?.value;
   if (!challenge) {
     return NextResponse.json({ error: "Challenge не найден" }, { status: 400 });
   }
 
-  const verification: any = await (verifyRegistrationResponse as any)({
-    credential: body,
-    expectedChallenge: challenge,
-    expectedOrigin: ORIGIN,
-    expectedRPID: RP_ID,
-    requireUserVerification: false,
-  });
+  let response: RegistrationResponseJSON;
+  try {
+    response = (await req.json()) as RegistrationResponseJSON;
+  } catch {
+    return NextResponse.json({ error: "Некорректный запрос" }, { status: 400 });
+  }
+  if (!response?.id || !response?.response) {
+    return NextResponse.json({ error: "Некорректный запрос" }, { status: 400 });
+  }
 
-  if (!verification || !verification.registrationInfo) {
+  const { rpID, origin } = webauthnConfig();
+
+  let verification;
+  try {
+    verification = await verifyRegistrationResponse({
+      response,
+      expectedChallenge: challenge,
+      expectedOrigin: origin,
+      expectedRPID: rpID,
+      requireUserVerification: false,
+    });
+  } catch (error) {
+    console.error("[webauthn] регистрация не прошла проверку", error);
     return NextResponse.json({ error: "Проверка не удалась" }, { status: 400 });
   }
 
-  const { publicKey, counter } = verification.registrationInfo;
+  if (!verification.verified || !verification.registrationInfo) {
+    return NextResponse.json({ error: "Проверка не удалась" }, { status: 400 });
+  }
+
+  const { credential } = verification.registrationInfo;
+
+  const duplicate = await prisma.webauthnKey.findUnique({
+    where: { credentialId: credential.id },
+    select: { id: true },
+  });
+  if (duplicate) {
+    return NextResponse.json({ error: "Этот ключ уже добавлен" }, { status: 409 });
+  }
 
   // Очищаем challenge cookie
-  (await cookies()).set("webauthn_registration_challenge", "", {
+  (await cookies()).set(CHALLENGE_COOKIE, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -49,14 +72,13 @@ export async function POST(req: Request): Promise<Response> {
     maxAge: 0,
   });
 
-  // Сохраняем ключ
-  const keyName = `Ключ ${new Date().toLocaleDateString("ru-RU")}`;
   await prisma.webauthnKey.create({
     data: {
       userId: session.user.id,
-      name: keyName,
-      publicKey: Buffer.from(publicKey).toString("base64"),
-      counter: typeof counter === "number" ? counter : 0,
+      name: `Ключ ${new Date().toLocaleDateString("ru-RU")}`,
+      credentialId: credential.id,
+      publicKey: Buffer.from(credential.publicKey).toString("base64url"),
+      counter: credential.counter,
     },
   });
 

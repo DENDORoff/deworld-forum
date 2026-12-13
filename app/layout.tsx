@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteHeaderSkeleton } from "@/components/site-header-skeleton";
 import { SiteFooter } from "@/components/site-footer";
 import { CookieBanner } from "@/components/cookie-banner";
+import { EmailVerificationBanner } from "@/components/email-verification-banner";
 import { PresenceTracker } from "@/components/presence-tracker";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { absoluteUrl, siteUrl } from "@/lib/utils";
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f97316",
+  themeColor: "#1c1610",
   width: "device-width",
   initialScale: 1,
 };
@@ -102,6 +103,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <Suspense fallback={<SiteHeaderSkeleton />}>
           <SiteHeader />
+        </Suspense>
+        <Suspense fallback={null}>
+          <EmailVerificationBanner />
         </Suspense>
         <main className="flex-1">{children}</main>
         <SiteFooter />

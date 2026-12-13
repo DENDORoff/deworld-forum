@@ -47,7 +47,7 @@ export function ForgotPasswordForm() {
         </p>
       )}
 
-      <Turnstile />
+      <Turnstile key={`${state.status}:${state.message ?? ""}`} />
 
       <button
         type="submit"

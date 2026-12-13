@@ -17,7 +17,13 @@ const ICONS: Record<OAuthProviderId, ComponentType<{ size?: number }>> = {
 };
 
 /** Кнопки входа через внешние сервисы. Показываем только настроенные провайдеры. */
-export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
+export function OAuthButtons({
+  callbackUrl,
+  label = "или войти через",
+}: {
+  callbackUrl: string;
+  label?: string;
+}) {
   const providers = configuredOAuthProviders();
 
   if (providers.length === 0) return null;
@@ -26,7 +32,7 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
     <div>
       <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-stone-400">
         <span className="h-px flex-1 bg-stone-200" aria-hidden />
-        или войти через
+        {label}
         <span className="h-px flex-1 bg-stone-200" aria-hidden />
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-2">
@@ -40,7 +46,7 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
                   type="submit"
                   className={`focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-colors ${
                     highlight
-                      ? "border-[#5865F2]/40 bg-[#5865F2]/10 text-[#4752c4] hover:bg-[#5865F2]/20"
+                      ? "border-[#5865F2]/50 bg-[#5865F2]/15 text-[#c9cdfb] hover:bg-[#5865F2]/25"
                       : "border-stone-200 bg-white text-stone-800 hover:border-orange-300 hover:text-orange-900"
                   }`}
                 >

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { KeyRound, Link2, Palette, ShieldCheck, Sword, UserRound, Trash2, UserCog, Monitor } from "lucide-react";
+import { KeyRound, Link2, ShieldCheck, Sword, UserRound, Trash2, UserCog, Monitor } from "lucide-react";
 import QRCode from "qrcode";
 
 import { getServerSession } from "@/lib/server-auth";
@@ -13,7 +13,6 @@ import { ProfileForm, UsernameForm, PasswordForm } from "@/components/settings/p
 import { TotpSection } from "@/components/settings/totp-section";
 import { MinecraftSection } from "@/components/settings/minecraft-section";
 import { DangerZone } from "@/components/settings/danger-zone";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { OAuthLinks } from "@/components/settings/oauth-links";
 import { WebauthnSection } from "@/components/settings/webauthn-section";
 import { listUserSessions, deleteSessionByIdAction, deleteAllSessionsAction } from "@/lib/actions/settings";
@@ -32,7 +31,6 @@ const SECTIONS = [
   { id: "sessions", label: "Активные сессии", icon: Monitor },
   { id: "webauthn", label: "Ключи доступа (Passkeys)", icon: ShieldCheck },
   { id: "oauth", label: "Соцсети", icon: Link2 },
-  { id: "appearance", label: "Тема оформления", icon: Palette },
   { id: "danger", label: "Опасная зона", icon: Trash2 },
 ] as const;
 
@@ -63,7 +61,19 @@ async function SettingsContent() {
   });
   if (!user) redirect("/api/auth/signout");
 
-  const userSessions = await listUserSessions();
+  const { sessions: userSessions, unavailable: sessionsUnavailable } =
+    await listUserSessions();
+  const currentSessionId = session.user.sessionId ?? null;
+
+  // Ключи доступа читаем на сервере: секция сразу с данными, без мигания.
+  // Отказоустойчиво к неприменённой миграции — просто пустой список.
+  const webauthnKeys = await prisma.webauthnKey
+    .findMany({
+      where: { userId: session.user.id },
+      select: { id: true, name: true, createdAt: true, lastUsedAt: true },
+      orderBy: { createdAt: "desc" },
+    })
+    .catch(() => []);
 
   // QR-код показываем только на шаге подтверждения (секрет есть, 2FA ещё не включена)
   let qrDataUrl: string | null = null;
@@ -150,7 +160,14 @@ async function SettingsContent() {
               Ключи доступа (Passkeys)
             </h2>
             <div className="mt-4">
-              <WebauthnSection />
+              <WebauthnSection
+                initialKeys={webauthnKeys.map((key) => ({
+                  id: key.id,
+                  name: key.name,
+                  createdAt: key.createdAt.toISOString(),
+                  lastUsedAt: key.lastUsedAt?.toISOString() ?? null,
+                }))}
+              />
             </div>
           </section>
 
@@ -159,60 +176,71 @@ async function SettingsContent() {
               Активные сессии
             </h2>
             <p className="mt-1 text-sm text-stone-600">
-              Все сессии вашего аккаунта. Завершите подозрительные или все сразу.
+              Устройства, на которых выполнен вход. Завершите подозрительные сеансы
+              или сразу все.
             </p>
             <div className="mt-4 space-y-2">
-              {userSessions.length === 0 ? (
-                <p className="text-sm text-stone-500">Активных сессий не найдено.</p>
+              {sessionsUnavailable ? (
+                <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                  Не удалось загрузить список устройств. Попробуйте обновить страницу
+                  позже.
+                </p>
+              ) : userSessions.length === 0 ? (
+                <p className="text-sm text-stone-500">
+                  Список появится после следующего входа в аккаунт.
+                </p>
               ) : (
-                userSessions.map((s) => (
-                  <form
-                    key={s.id}
-                    action={deleteSessionByIdAction}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-stone-100 bg-white p-3 dark:border-stone-700 dark:bg-stone-900/40"
-                  >
-                    <input type="hidden" name="sessionId" value={s.id} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
-                        {s.userAgent || "Неизвестное устройство"}
-                      </p>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
-                        {s.ipAddress || "Неизвестный IP"} ·
-                        {new Date(s.expires).toLocaleString("ru-RU")}
-                      </p>
-                    </div>
-                    <button
-                      type="submit"
-                      className="focus-ring inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 transition-colors hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-900/20"
+                userSessions.map((s) => {
+                  const isCurrent = s.id === currentSessionId;
+                  return (
+                    <form
+                      key={s.id}
+                      action={deleteSessionByIdAction}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-stone-100 bg-stone-50/60 p-3"
                     >
-                      Завершить
-                    </button>
-                  </form>
-                ))
+                      <input type="hidden" name="sessionId" value={s.id} />
+                      <div className="min-w-0 flex-1">
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone-900">
+                          <span className="truncate">
+                            {s.userAgent || "Неизвестное устройство"}
+                          </span>
+                          {isCurrent && (
+                            <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                              Это устройство
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-xs text-stone-500">
+                          {s.ipAddress || "IP скрыт"} · действует до{" "}
+                          {new Date(s.expires).toLocaleDateString("ru-RU")}
+                        </p>
+                      </div>
+                      <button
+                        type="submit"
+                        className="focus-ring inline-flex shrink-0 items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                      >
+                        {isCurrent ? "Выйти" : "Завершить"}
+                      </button>
+                    </form>
+                  );
+                })
               )}
             </div>
-            <div className="mt-4">
-              <form action={deleteAllSessionsAction}>
-                <button
-                  type="submit"
-                  className="focus-ring inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 transition-colors hover:bg-red-100 dark:hover:bg-red-900/30"
-                >
-                  Завершить все сессии
-                </button>
-              </form>
-            </div>
+            {!sessionsUnavailable && userSessions.length > 0 && (
+              <div className="mt-4">
+                <form action={deleteAllSessionsAction}>
+                  <button
+                    type="submit"
+                    className="focus-ring inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+                  >
+                    Завершить все сессии
+                  </button>
+                </form>
+              </div>
+            )}
           </section>
 
           <OAuthLinks />
-
-          <section id="appearance" aria-labelledby="appearance-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
-            <h2 id="appearance-heading" className="font-display text-lg text-stone-900">
-              Тема оформления
-            </h2>
-            <div className="mt-4">
-              <ThemeToggle />
-            </div>
-          </section>
 
           <section id="danger" aria-labelledby="danger-heading" className="scroll-mt-24 rounded-2xl border border-red-200 bg-red-50/40 p-6">
             <h2 id="danger-heading" className="font-display text-lg text-red-900">

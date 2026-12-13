@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 
 import { logBotEvent } from "@/lib/bot-logger";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { issueVerificationEmail } from "@/lib/email-verification";
 
 export interface AuthFormState {
   status: "idle" | "error";
@@ -60,10 +61,14 @@ export async function signInAction(
   const totp = String(formData.get("totp") ?? "").trim();
   const callbackUrl = safeCallbackUrl(formData.get("callbackUrl"));
 
-  const captchaOk = await verifyTurnstileToken(
-    typeof formData.get("turnstile") === "string" ? String(formData.get("turnstile")) : null,
-    await ipAddress(),
-  );
+  // На шаге 2FA капчу повторно не требуем: первый шаг её уже прошёл,
+  // а попытки кода ограничены rate-limit'ом в authorize.
+  const captchaOk =
+    Boolean(totp) ||
+    (await verifyTurnstileToken(
+      typeof formData.get("turnstile") === "string" ? String(formData.get("turnstile")) : null,
+      await ipAddress(),
+    ));
   if (!captchaOk) {
     return { status: "error", message: "Подтвердите, что вы не робот (капча)." };
   }
@@ -104,6 +109,34 @@ export async function signInAction(
       }
     }
     // NEXT_REDIRECT — успех: пробрасываем дальше
+    throw error;
+  }
+}
+
+/**
+ * Вход по passkey: клиент получает challenge и assertion, сервер проверяет
+ * подпись в credentials-провайдере «passkey».
+ */
+export async function passkeySignInAction(
+  rawCredential: string,
+  callbackUrl: string,
+): Promise<AuthFormState> {
+  const safeUrl = safeCallbackUrl(callbackUrl);
+
+  try {
+    await signIn("passkey", {
+      credential: rawCredential,
+      redirectTo: safeUrl,
+    });
+    return IDLE;
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return {
+        status: "error",
+        message:
+          "Не удалось войти по ключу доступа. Возможно, он удалён или не подходит к этому сайту.",
+      };
+    }
     throw error;
   }
 }
@@ -171,11 +204,7 @@ export async function registerAction(
       const key = String(issue.path[0] ?? "form");
       if (!fieldErrors[key]) fieldErrors[key] = issue.message;
     }
-    return {
-      status: "error",
-      message: "Проверьте, пожалуйста, форму.",
-      fieldErrors,
-    };
+    return { status: "error", fieldErrors };
   }
 
   const { username, email, password } = parsed.data;
@@ -203,7 +232,7 @@ export async function registerAction(
   const passwordHash = await hashPassword(password);
 
   try {
-    await prisma.user.create({
+    const created = await prisma.user.create({
       data: {
         email,
         username,
@@ -211,7 +240,17 @@ export async function registerAction(
         passwordHash,
         role: "USER",
       },
+      select: { id: true, email: true, username: true, name: true },
     });
+
+    // Письмо не должно ломать регистрацию: если SMTP недоступен, пользователь
+    // сможет отправить его повторно из плашки на сайте.
+    try {
+      await issueVerificationEmail(created);
+    } catch (mailError) {
+      console.error("[register] не удалось отправить письмо подтверждения", mailError);
+    }
+
     await logBotEvent("user_registered", {
       actor: { name: username, username },
       target: email,

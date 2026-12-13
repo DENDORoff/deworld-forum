@@ -16,7 +16,8 @@ import { notFound } from "next/navigation";
 import { getServerSession } from "@/lib/server-auth";
 import { prisma } from "@/lib/db";
 import { canSeePremium } from "@/lib/forum-visibility";
-import { formatDateTime, timeAgo } from "@/lib/utils";
+import { absoluteUrl, formatDateTime, timeAgo } from "@/lib/utils";
+import { SITE_NAME } from "@/lib/constants";
 import { UserAvatar } from "@/components/user-avatar";
 import { RoleBadge } from "@/components/role-badge";
 import { PostContent } from "@/components/post-content";
@@ -38,11 +39,30 @@ export async function generateMetadata({
     select: { title: true, content: true },
   });
   if (!topic) return { title: "Тема не найдена" };
+
+  const description = topic.content.replace(/\s+/g, " ").slice(0, 160);
+  const url = absoluteUrl(`/forum/topic/${slug}`);
+  const image = absoluteUrl("/brand/deworld-banner.png");
+
   return {
     title: topic.title,
-    description: topic.content.replace(/\s+/g, " ").slice(0, 160),
+    description,
     alternates: { canonical: `/forum/topic/${slug}` },
-    openGraph: { title: topic.title, type: "article" },
+    openGraph: {
+      title: topic.title,
+      description,
+      type: "article",
+      url,
+      siteName: SITE_NAME,
+      locale: "ru_RU",
+      images: [{ url: image, width: 1280, height: 720, alt: topic.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: topic.title,
+      description,
+      images: [image],
+    },
   };
 }
 

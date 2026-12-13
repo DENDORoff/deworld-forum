@@ -21,11 +21,11 @@ export function FormInput({
       className={cn(
         "focus-ring w-full rounded-xl border px-4 py-3 text-base transition-colors",
         error
-          ? "border-red-300 focus:border-red-500 dark:border-red-500 dark:focus:border-red-400"
-          : "border-stone-200 focus:border-orange-500 dark:border-stone-700 dark:focus:border-orange-400",
+          ? "border-red-400 focus:border-red-500"
+          : "border-stone-200 focus:border-orange-500",
         error
-          ? "placeholder:text-red-400 dark:placeholder:text-red-400"
-          : "placeholder:text-stone-400 dark:placeholder:text-stone-500",
+          ? "placeholder:text-red-400"
+          : "placeholder:text-stone-400",
         className,
       )}
     />

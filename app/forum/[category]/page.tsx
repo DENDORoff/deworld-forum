@@ -15,7 +15,8 @@ import { notFound } from "next/navigation";
 import { getServerSession } from "@/lib/server-auth";
 import { prisma } from "@/lib/db";
 import { canSeePremium, topicVisibilityWhere } from "@/lib/forum-visibility";
-import { plural, timeAgo } from "@/lib/utils";
+import { absoluteUrl, plural, timeAgo } from "@/lib/utils";
+import { SITE_NAME } from "@/lib/constants";
 import { UserAvatar } from "@/components/user-avatar";
 
 const PAGE_SIZE = 15;
@@ -31,10 +32,31 @@ export async function generateMetadata({
     select: { name: true, description: true },
   });
   if (!category) return { title: "Раздел не найден" };
+
+  const description =
+    category.description ?? `Темы раздела «${category.name}» на форуме DEWORLD.`;
+  const url = absoluteUrl(`/forum/${slug}`);
+  const image = absoluteUrl("/brand/deworld-banner.png");
+
   return {
     title: category.name,
-    description: category.description ?? `Темы раздела «${category.name}» на форуме DEWORLD.`,
+    description,
     alternates: { canonical: `/forum/${slug}` },
+    openGraph: {
+      title: `${category.name} — ${SITE_NAME}`,
+      description,
+      type: "website",
+      url,
+      siteName: SITE_NAME,
+      locale: "ru_RU",
+      images: [{ url: image, width: 1280, height: 720, alt: category.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${category.name} — ${SITE_NAME}`,
+      description,
+      images: [image],
+    },
   };
 }
 
@@ -175,13 +197,14 @@ async function CategoryContent({
             <li key={topic.id}>
               <Link
                 href={`/forum/topic/${topic.slug}`}
-                className="focus-ring group flex items-center gap-4 py-4 transition-colors hover:bg-orange-50/50"
+                className="focus-ring group flex items-center gap-3 rounded-xl px-3 py-4 transition-colors hover:bg-orange-50/50 sm:gap-4 sm:px-4"
               >
                 <UserAvatar
                   name={topic.author.name}
                   username={topic.author.username}
                   image={topic.author.image}
                   size={44}
+                  className="shrink-0"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">

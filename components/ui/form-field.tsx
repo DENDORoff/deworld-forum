@@ -20,7 +20,6 @@ export function FormField({
   id,
   label,
   hint,
-  error,
   className,
   children,
 }: FormFieldProps) {
@@ -28,13 +27,13 @@ export function FormField({
     <div className={cn("space-y-1.5", className)}>
       <label
         htmlFor={id}
-        className="text-sm font-semibold text-stone-700 dark:text-stone-200"
+        className="text-sm font-semibold text-stone-700"
       >
         {label}
       </label>
       {children}
       {hint && (
-        <p className="text-xs text-stone-500 dark:text-stone-400">{hint}</p>
+        <p className="text-xs text-stone-500">{hint}</p>
       )}
     </div>
   );

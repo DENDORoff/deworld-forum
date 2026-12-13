@@ -87,7 +87,27 @@ export async function forgotPasswordAction(
     };
   }
 
-  await sendPasswordResetMail(email, absoluteUrl(`/reset?token=${token}`), user.username);
+  const sent = await sendPasswordResetMail(
+    email,
+    absoluteUrl(`/reset?token=${token}`),
+    user.username,
+  );
+
+  if (!sent) {
+    // Токен не оставляем «висеть»: письмо не ушло — ссылка бесполезна.
+    await prisma.verificationToken
+      .deleteMany({ where: { identifier: email, token: tokenHash } })
+      .catch(() => undefined);
+    console.error(
+      `[forgot] SMTP отклонил письмо для ${email}. Проверьте SMTP_URL / пароль приложения.`,
+    );
+    return {
+      status: "error",
+      message:
+        "Почтовый сервис временно недоступен, письмо не отправлено. Попробуйте позже или напишите в поддержку.",
+    };
+  }
+
   return { status: "success", message: genericMessage };
 }
 

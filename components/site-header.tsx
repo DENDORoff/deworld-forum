@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { connection } from "next/server";
 import { Crown, LogOut, ShieldCheck } from "lucide-react";
 
@@ -9,6 +8,7 @@ import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/mobile-nav";
 import { SiteNav } from "@/components/site-nav";
 import { NotificationBell } from "@/components/notification-bell";
+import { UserAvatar } from "@/components/user-avatar";
 import { getNavItems } from "@/lib/site-content";
 
 /**
@@ -49,12 +49,12 @@ export async function SiteHeader() {
                 href={user.username ? `/profile/${user.username}` : "/settings"}
                 className="focus-ring flex items-center gap-2 rounded-xl py-1.5 pl-1.5 pr-2 transition-colors hover:bg-orange-50"
               >
-                <Image
-                  src={user.image ?? "/brand/dendor-avatar.jpg"}
-                  alt=""
-                  width={36}
-                  height={36}
-                  className="h-9 w-9 rounded-lg object-cover ring-1 ring-orange-200"
+                <UserAvatar
+                  name={user.name}
+                  username={user.minecraftUsername ?? user.username}
+                  image={user.image}
+                  size={36}
+                  className="ring-orange-200"
                 />
                 <span className="hidden max-w-36 truncate text-sm font-semibold text-stone-800 sm:block">
                   {user.name ?? user.username ?? "Профиль"}

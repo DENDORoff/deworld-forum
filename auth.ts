@@ -7,6 +7,8 @@
  */
 import NextAuth, { AuthError, CredentialsSignin } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
+import { verifyAuthenticationResponse } from "@simplewebauthn/server";
+import type { AuthenticationResponseJSON } from "@simplewebauthn/server";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import GitHub from "next-auth/providers/github";
@@ -20,6 +22,8 @@ import { rateLimit, loginRateLimitKey } from "@/lib/rate-limit";
 import { verifyTotpToken } from "@/lib/totp";
 import { signinSchema } from "@/lib/validations";
 import { limboAuthEnabled, verifyLimboCredentials } from "@/lib/limboauth";
+import { createAuthSession, isAuthSessionActive } from "@/lib/auth-sessions";
+import { PASSKEY_CHALLENGE_COOKIE, webauthnConfig } from "@/lib/webauthn";
 import type { Role } from "@/generated/prisma/enums";
 
 /** Специализированные ошибки, чтобы клиент мог различить причину отказа. */
@@ -369,6 +373,89 @@ const providers = [
     },
   }),
 
+  Credentials({
+    id: "passkey",
+    name: "Ключ доступа",
+    credentials: {
+      credential: { label: "WebAuthn assertion", type: "text" },
+    },
+    async authorize(raw) {
+      const rawCredential = String(
+        (raw as { credential?: unknown })?.credential ?? "",
+      );
+      if (!rawCredential || rawCredential.length > 20_000) {
+        throw new CredentialsSignin();
+      }
+
+      let assertion: AuthenticationResponseJSON;
+      try {
+        assertion = JSON.parse(rawCredential) as AuthenticationResponseJSON;
+      } catch {
+        throw new CredentialsSignin();
+      }
+      if (!assertion?.id || !assertion?.response) throw new CredentialsSignin();
+
+      const ip = await clientIp();
+      const limit = rateLimit(`passkey:${ip ?? "unknown"}`, 10, 15 * 60 * 1000);
+      if (!limit.success) throw new RateLimitedError();
+
+      const challenge = (await cookies()).get(PASSKEY_CHALLENGE_COOKIE)?.value;
+      if (!challenge) throw new CredentialsSignin();
+
+      const key = await prisma.webauthnKey.findUnique({
+        where: { credentialId: assertion.id },
+        include: { user: true },
+      });
+      if (!key?.credentialId) throw new CredentialsSignin();
+
+      const { rpID, origin } = webauthnConfig();
+
+      try {
+        const verification = await verifyAuthenticationResponse({
+          response: assertion,
+          expectedChallenge: challenge,
+          expectedOrigin: origin,
+          expectedRPID: rpID,
+          credential: {
+            id: key.credentialId,
+            publicKey: new Uint8Array(
+              Buffer.from(key.publicKey, "base64url"),
+            ),
+            counter: key.counter,
+          },
+          requireUserVerification: false,
+        });
+
+        if (!verification.verified) throw new Error("WEBAUTHN_NOT_VERIFIED");
+
+        await prisma.webauthnKey.update({
+          where: { id: key.id },
+          data: {
+            counter: verification.authenticationInfo.newCounter,
+            lastUsedAt: new Date(),
+          },
+        });
+      } catch (error) {
+        console.error("[auth] passkey не прошёл проверку", error);
+        throw new CredentialsSignin();
+      }
+
+      try {
+        (await cookies()).delete(PASSKEY_CHALLENGE_COOKIE);
+      } catch {
+        // Cookie мог уже истечь — не мешает входу.
+      }
+
+      await touchLogin(key.user.id);
+      return {
+        id: key.user.id,
+        email: key.user.email,
+        name: key.user.name ?? key.user.username,
+        image: key.user.image,
+      };
+    },
+  }),
+
   ...(process.env.AUTH_GOOGLE_ID ? [Google] : []),
   ...(process.env.AUTH_GITHUB_ID ? [GitHub] : []),
   ...(process.env.AUTH_DISCORD_ID ? [Discord] : []),
@@ -509,11 +596,33 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return true;
     },
     async jwt({ token, user }) {
-      // Первичный вход: фиксируем id
+      // Первичный вход: фиксируем id и создаём запись сессии для списка
+      // «Активные сессии» (JWT-стратегия не пишет в таблицу Session сама).
       if (user?.id) {
         token.id = user.id;
         token.roleFetchedAt = 0;
+        if (!token.sessionId) {
+          const sessionId = await createAuthSession(user.id);
+          if (sessionId) token.sessionId = sessionId;
+        }
       }
+
+      // Сессию завершили в настройках — инвалидируем токен.
+      if (token.id && token.sessionId) {
+        const active = await isAuthSessionActive(String(token.sessionId));
+        if (!active) {
+          token.id = undefined;
+          token.role = undefined;
+          token.username = undefined;
+          token.premiumUntil = undefined;
+          token.totpEnabled = undefined;
+          token.minecraftUsername = undefined;
+          token.emailConfirmed = undefined;
+          token.sessionId = undefined;
+          return token;
+        }
+      }
+
       // Перечитываем роль/премиум из БД не чаще, чем раз в 10 минут
       const fetchedAt =
         typeof token.roleFetchedAt === "number" ? token.roleFetchedAt : 0;
@@ -527,6 +636,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               premiumUntil: true,
               totpEnabled: true,
               minecraftUsername: true,
+              emailVerified: true,
             },
           });
           if (dbUser) {
@@ -535,6 +645,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.premiumUntil = dbUser.premiumUntil?.toISOString() ?? null;
             token.totpEnabled = dbUser.totpEnabled;
             token.minecraftUsername = dbUser.minecraftUsername;
+            token.emailConfirmed = Boolean(dbUser.emailVerified);
             token.roleFetchedAt = Date.now();
           } else {
             // Пользователь удалён — инвалидируем claims
@@ -544,6 +655,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.premiumUntil = undefined;
             token.totpEnabled = undefined;
             token.minecraftUsername = undefined;
+            token.emailConfirmed = undefined;
+            token.sessionId = undefined;
           }
         } catch (error) {
           console.error("[auth] не удалось обновить claims токена", error);
@@ -560,6 +673,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       session.user.totpEnabled = Boolean(token.totpEnabled);
       session.user.minecraftUsername =
         (token.minecraftUsername as string | null | undefined) ?? null;
+      session.user.emailConfirmed = Boolean(token.emailConfirmed);
+      session.user.sessionId = token.sessionId ? String(token.sessionId) : null;
       return session;
     },
   },

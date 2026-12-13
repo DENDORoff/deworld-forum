@@ -5,10 +5,12 @@ import { redirect } from "next/navigation";
 
 import { getServerSession } from "@/lib/server-auth";
 import { limboAuthEnabled } from "@/lib/limboauth";
+import { configuredOAuthProviders } from "@/auth";
 import { Logo } from "@/components/logo";
 import { SignInForm } from "@/components/auth/signin-form";
 import { MinecraftSignInForm } from "@/components/auth/minecraft-signin-form";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
+import { PasskeySignInButton } from "@/components/auth/passkey-signin-button";
 import { SignInTabs } from "@/components/auth/signin-tabs";
 
 export const metadata: Metadata = {
@@ -46,6 +48,7 @@ async function SignInContent({
   if (session?.user) redirect(callbackUrl);
 
   const minecraftEnabled = limboAuthEnabled();
+  const hasOAuth = configuredOAuthProviders().length > 0;
 
   return (
     <section className="mx-auto grid max-w-6xl gap-0 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-16">
@@ -79,14 +82,20 @@ async function SignInContent({
       {/* Правая колонка — форма */}
       <div className="mt-8 min-w-0 lg:col-span-6 lg:col-start-7 lg:mt-0">
         <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-lg shadow-orange-100/40 sm:p-8">
+          <div className="mb-6 space-y-3">
+            <p className="text-sm font-semibold text-stone-800">
+              Быстрый вход
+            </p>
+            <PasskeySignInButton callbackUrl={callbackUrl} />
+            {hasOAuth && (
+              <OAuthButtons callbackUrl={callbackUrl} label="Через соцсеть" />
+            )}
+          </div>
           <SignInTabs
             minecraftEnabled={minecraftEnabled}
             emailForm={<SignInForm callbackUrl={callbackUrl} />}
             minecraftForm={<MinecraftSignInForm callbackUrl={callbackUrl} />}
           />
-          <div className="mt-6">
-            <OAuthButtons callbackUrl={callbackUrl} />
-          </div>
           <p className="mt-6 text-center text-xs text-stone-500">
             <Link href="/forgot" className="font-semibold text-orange-700 hover:underline">
               Забыли пароль? Восстановите по почте

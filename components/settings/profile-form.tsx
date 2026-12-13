@@ -23,8 +23,8 @@ function FormMessage({ state }: { state: SettingsFormState }) {
       className={cn(
         "rounded-xl border px-4 py-2.5 text-sm",
         state.status === "success"
-          ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300"
-          : "border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300",
+          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+          : "border-red-200 bg-red-50 text-red-800",
       )}
     >
       {state.message}
@@ -55,7 +55,7 @@ export function ProfileForm({
           defaultValue={defaultName}
         />
       </FormField>
-      <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+      <p className="mt-1 text-xs text-stone-500">
         Аватар автоматически подтягивается из вашего привязанного Minecraft-аккаунта
         (голова скина). Если ник не найден — используется рандомный скин.
         Загрузка собственной картинки недоступна.
@@ -79,7 +79,7 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
   return (
     <form action={formAction} className="space-y-4">
       <div className="mt-1.5 flex items-center gap-2">
-        <span className="inline-flex items-center rounded-l-xl border border-r-0 border-stone-200 bg-stone-50 px-4 text-stone-400 dark:border-stone-700 dark:bg-stone-900/40 dark:text-stone-500">
+        <span className="inline-flex items-center rounded-l-xl border border-r-0 border-stone-200 bg-stone-50 px-4 text-stone-400">
           @
         </span>
         <FormField
@@ -103,7 +103,7 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 transition-colors hover:border-orange-300 hover:text-orange-900 dark:hover:border-orange-400 dark:hover:text-white disabled:opacity-60"
+        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-900 disabled:opacity-60"
       >
         {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         Обновить логин
@@ -164,7 +164,7 @@ export function PasswordForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-amber-300 dark:bg-stone-950 dark:text-amber-200 transition-colors hover:bg-stone-800 dark:hover:bg-stone-900 disabled:opacity-60"
+        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[#1e3a52] px-5 py-2.5 text-sm font-semibold text-sky-50 transition-colors hover:bg-[#274a68] disabled:opacity-60"
       >
         {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         Изменить пароль

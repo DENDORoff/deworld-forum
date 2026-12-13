@@ -116,13 +116,15 @@ model Session {
 }
 
 model WebauthnKey {
-  id          String   @id @default(cuid())
-  userId      String
-  name        String   /// Пользовательское имя ключа: "Windows Hello", "iPhone" …
-  publicKey   String   @db.Text /// Base64-кодированный открытый ключ
-  counter     Int      @default(0)
-  createdAt   DateTime @default(now())
-  lastUsedAt  DateTime?
+  id           String   @id @default(cuid())
+  userId       String
+  name         String   /// Пользовательское имя ключа: "Windows Hello", "iPhone" …
+  /// Base64url credential ID от аутентификатора. Nullable для старых записей.
+  credentialId String?  @unique
+  publicKey    String   @db.Text /// Base64url-кодированный открытый ключ
+  counter      Int      @default(0)
+  createdAt    DateTime @default(now())
+  lastUsedAt   DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

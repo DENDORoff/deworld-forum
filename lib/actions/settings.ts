@@ -16,6 +16,12 @@ import { passwordSchema, usernameSchema } from "@/lib/validations";
 import { generateTotpSecret, verifyTotpToken } from "@/lib/totp";
 import { limboAuthEnabled, verifyLimboCredentials } from "@/lib/limboauth";
 import { rateLimit } from "@/lib/rate-limit";
+import {
+  deleteAllAuthSessions,
+  deleteAuthSession,
+  listAuthSessions,
+  type AuthSessionList,
+} from "@/lib/auth-sessions";
 
 export interface SettingsFormState {
   status: "idle" | "error" | "success";
@@ -417,64 +423,36 @@ export async function deleteAccountAction(
 
 // ── Активные сессии ──────────────────────────────────────────────────────────
 
-export async function listUserSessions() {
+/** Список записей сессий, созданных при входе (см. lib/auth-sessions.ts). */
+export async function listUserSessions(): Promise<AuthSessionList> {
   const userId = await requireUserId();
-  const sessions = await prisma.session.findMany({
-    where: { userId },
-    orderBy: { expires: "desc" },
-    select: {
-      id: true,
-      sessionToken: true,
-      expires: true,
-      ipAddress: true,
-      userAgent: true,
-    },
-  });
-  return sessions;
+  return listAuthSessions(userId);
 }
 
-export async function deleteSessionAction(
-  _prev: SettingsFormState,
-  formData: FormData,
-): Promise<SettingsFormState> {
-  const userId = await requireUserId();
-  const sessionId = String(formData.get("sessionId") ?? "");
-  const deleteAll = formData.get("deleteAll") === "true";
-
-  if (deleteAll) {
-    await prisma.session.deleteMany({ where: { userId } });
-    const { signOut } = await import("@/auth");
-    await signOut({ redirectTo: "/signin" });
-    return IDLE;
-  }
-
-  if (!sessionId) {
-    return { status: "error", message: "Сессия не найдена." };
-  }
-
-  await prisma.session.delete({
-    where: { id: sessionId },
-  });
-  await audit(userId, "settings.session_delete", { sessionId });
-  revalidatePath("/settings");
-  return { status: "success", message: "Сессия завершена." };
-}
-
-/** Обёртка для использования напрямую в <form action={deleteSessionByIdAction}> */
+/** Завершить конкретную сессию (кроме текущей — для неё есть выход). */
 export async function deleteSessionByIdAction(formData: FormData): Promise<void> {
   const userId = await requireUserId();
   const sessionId = String(formData.get("sessionId") ?? "");
-  if (sessionId) {
-    await prisma.session.delete({ where: { id: sessionId } });
-    await audit(userId, "settings.session_delete", { sessionId });
-    revalidatePath("/settings");
+  if (!sessionId) return;
+
+  const session = await auth();
+  if (session?.user?.sessionId === sessionId) {
+    // Свою текущую сессию завершаем полноценным выходом.
+    const { signOut } = await import("@/auth");
+    await signOut({ redirectTo: "/signin" });
+    return;
   }
+
+  const removed = await deleteAuthSession(userId, sessionId);
+  if (removed) await audit(userId, "settings.session_delete", { sessionId });
+  revalidatePath("/settings");
 }
 
-/** Обёртка для завершения всех сессий */
-export async function deleteAllSessionsAction(formData: FormData): Promise<void> {
+/** Завершить все сессии: текущая cookie тоже гасится. */
+export async function deleteAllSessionsAction(): Promise<void> {
   const userId = await requireUserId();
-  await prisma.session.deleteMany({ where: { userId } });
+  await deleteAllAuthSessions(userId);
+  await audit(userId, "settings.session_delete_all");
   const { signOut } = await import("@/auth");
   await signOut({ redirectTo: "/signin" });
 }

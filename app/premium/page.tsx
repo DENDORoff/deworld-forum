@@ -42,7 +42,7 @@ async function PremiumContent() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-[#201405] py-16 text-center sm:py-20">
+      <section className="on-dark relative overflow-hidden bg-[#201405] py-16 text-center sm:py-20">
         <div className="dot-grid-dark pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative mx-auto max-w-3xl px-4">
           <Crown size={52} strokeWidth={1.5} className="mx-auto text-amber-400" aria-hidden />
@@ -82,7 +82,10 @@ async function PremiumContent() {
       </section>
 
       {/* Как оформить */}
-      <section aria-labelledby="buy-heading" className="border-t border-orange-100 bg-[#FFF7EC] py-14">
+      <section
+        aria-labelledby="buy-heading"
+        className="on-light border-t border-orange-100 bg-[#FFF7EC] py-14"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 id="buy-heading" className="font-display text-2xl text-stone-900 sm:text-3xl">
             Как оформить

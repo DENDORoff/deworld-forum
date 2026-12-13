@@ -13,6 +13,8 @@ declare module "next-auth" {
       premiumUntil: string | null;
       totpEnabled: boolean;
       minecraftUsername: string | null;
+      emailConfirmed: boolean;
+      sessionId: string | null;
     } & DefaultSession["user"];
   }
 
@@ -29,6 +31,8 @@ declare module "next-auth/jwt" {
     premiumUntil?: string | null;
     totpEnabled?: boolean;
     minecraftUsername?: string | null;
+    emailConfirmed?: boolean;
+    sessionId?: string;
     roleFetchedAt?: number;
   }
 }
