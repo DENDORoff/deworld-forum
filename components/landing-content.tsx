@@ -155,7 +155,7 @@ export async function LandingContent() {
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
+            <div className="reveal">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400/90">
                 Сервер
               </p>
@@ -232,7 +232,7 @@ export async function LandingContent() {
                 text: "Подписка поддерживает проект: расширяет лимиты и открывает закрытый раздел.",
               },
             ].map((feature) => (
-              <div key={feature.title} className="flex gap-4">
+              <div key={feature.title} className="reveal flex gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
                   <feature.icon size={22} aria-hidden />
                 </span>

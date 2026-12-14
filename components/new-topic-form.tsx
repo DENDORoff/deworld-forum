@@ -5,10 +5,17 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, Crown, Send } from "lucide-react";
 
 import { createTopicAction } from "@/lib/actions/forum";
+import { useFormDraft } from "@/lib/use-form-draft";
 
 const MAX_TITLE = 200;
 const MAX_CONTENT = 20000;
 const MIN_CONTENT = 20;
+
+interface TopicDraft extends Record<string, unknown> {
+  title: string;
+  content: string;
+  premiumOnly: boolean;
+}
 
 /** Форма создания темы: валидация на сервере, счётчики символов, доступные подсказки. */
 export function NewTopicForm({
@@ -19,23 +26,53 @@ export function NewTopicForm({
   premiumAllowed: boolean;
 }) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [premiumOnly, setPremiumOnly] = useState(false);
+  const { saved: savedDraft, save: saveDraft, clear: clearDraft } =
+    useFormDraft<TopicDraft>(`new-topic:${categoryId}`);
+
+  // null означает «пользователь ещё не трогал поле» — тогда показываем черновик.
+  const [title, setTitle] = useState<string | null>(null);
+  const [content, setContent] = useState<string | null>(null);
+  const [premiumOnly, setPremiumOnly] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  const titleValue = title ?? savedDraft?.title ?? "";
+  const contentValue = content ?? savedDraft?.content ?? "";
+  const premiumValue = premiumOnly ?? savedDraft?.premiumOnly ?? false;
+
   const canSubmit =
-    title.trim().length >= 5 && content.trim().length >= MIN_CONTENT && !isPending;
+    titleValue.trim().length >= 5 &&
+    contentValue.trim().length >= MIN_CONTENT &&
+    !isPending;
+
+  const persist = (next: Partial<TopicDraft>) => {
+    saveDraft({
+      title: next.title ?? titleValue,
+      content: next.content ?? contentValue,
+      premiumOnly: next.premiumOnly ?? premiumValue,
+    });
+  };
+
+  const discardDraft = () => {
+    clearDraft();
+    setTitle("");
+    setContent("");
+    setPremiumOnly(false);
+  };
 
   const submit = () => {
     setError(null);
     startTransition(async () => {
-      const result = await createTopicAction(categoryId, { title, content, premiumOnly });
+      const result = await createTopicAction(categoryId, {
+        title: titleValue,
+        content: contentValue,
+        premiumOnly: premiumValue,
+      });
       if (!result.ok) {
         setError(result.error ?? "Не удалось создать тему");
         return;
       }
+      clearDraft();
       router.push(`/forum/topic/${result.slug}`);
       router.refresh();
     });
@@ -55,17 +92,20 @@ export function NewTopicForm({
             Заголовок
           </label>
           <span
-            className={`text-xs tabular-nums ${title.length > MAX_TITLE ? "text-red-600" : "text-stone-400"}`}
+            className={`text-xs tabular-nums ${titleValue.length > MAX_TITLE ? "text-red-600" : "text-stone-400"}`}
           >
-            {title.length}/{MAX_TITLE}
+            {titleValue.length}/{MAX_TITLE}
           </span>
         </div>
         <input
           id="topic-title"
           type="text"
-          value={title}
+          value={titleValue}
           maxLength={MAX_TITLE}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) => {
+            setTitle(event.target.value);
+            persist({ title: event.target.value });
+          }}
           placeholder="Например: Ищу напарника на Эндер-дракона"
           className="focus-ring mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 placeholder:text-stone-400"
           required
@@ -78,16 +118,19 @@ export function NewTopicForm({
             Текст темы
           </label>
           <span
-            className={`text-xs tabular-nums ${content.length > MAX_CONTENT ? "text-red-600" : "text-stone-400"}`}
+            className={`text-xs tabular-nums ${contentValue.length > MAX_CONTENT ? "text-red-600" : "text-stone-400"}`}
           >
-            {content.length}/{MAX_CONTENT}
+            {contentValue.length}/{MAX_CONTENT}
           </span>
         </div>
         <textarea
           id="topic-content"
-          value={content}
+          value={contentValue}
           maxLength={MAX_CONTENT}
-          onChange={(event) => setContent(event.target.value)}
+          onChange={(event) => {
+            setContent(event.target.value);
+            persist({ content: event.target.value });
+          }}
           placeholder={"Опишите проблему или идею подробно:\n- что произошло / что хотите\n- что уже пробовали\n- версия, скриншоты, логи (по возможности)"}
           rows={12}
           className="focus-ring mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base leading-relaxed text-stone-900 placeholder:text-stone-400"
@@ -106,8 +149,11 @@ export function NewTopicForm({
           <input
             id="topic-premium"
             type="checkbox"
-            checked={premiumOnly}
-            onChange={(event) => setPremiumOnly(event.target.checked)}
+            checked={premiumValue}
+            onChange={(event) => {
+              setPremiumOnly(event.target.checked);
+              persist({ premiumOnly: event.target.checked });
+            }}
             className="h-4 w-4 accent-orange-500"
           />
           <span className="text-sm text-amber-900">
@@ -117,6 +163,19 @@ export function NewTopicForm({
             Тему увидят только участники с активной подпиской
           </span>
         </label>
+      )}
+
+      {savedDraft && (
+        <p className="text-xs text-stone-400">
+          Черновик сохранён в этом браузере.
+          <button
+            type="button"
+            onClick={discardDraft}
+            className="focus-ring ml-1.5 rounded underline underline-offset-2 hover:text-orange-700"
+          >
+            Очистить
+          </button>
+        </p>
       )}
 
       {error && (

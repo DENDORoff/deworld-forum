@@ -12,6 +12,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { CookieBanner } from "@/components/cookie-banner";
 import { EmailVerificationBanner } from "@/components/email-verification-banner";
 import { PresenceTracker } from "@/components/presence-tracker";
+import { SiteBehavior } from "@/components/site-behavior";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { absoluteUrl, siteUrl } from "@/lib/utils";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
@@ -111,6 +112,7 @@ export default function RootLayout({
         <SiteFooter />
         <CookieBanner />
         <PresenceTracker />
+        <SiteBehavior />
         <ConfirmDialog />
         <Script
           id="website-jsonld"

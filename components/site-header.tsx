@@ -25,7 +25,10 @@ export async function SiteHeader() {
   const navItems = await getNavItems();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-orange-100/80 bg-white/85 backdrop-blur-md">
+    <header
+      data-site-header
+      className="sticky top-0 z-50 border-b border-orange-100/80 bg-white/85 backdrop-blur-md"
+    >
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo />
 

@@ -13,10 +13,6 @@
   --color-orange-500: #c2410c;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   background-color: var(--color-white);
   color: var(--color-stone-900);
@@ -283,7 +279,77 @@ html {
   overflow-x: hidden;
 }
 
+/*
+ * Lenis (инерционная прокрутка). Библиотека вешает класс .lenis на <html>;
+ * собственный smooth-scroll браузера нужно отключить, иначе они конфликтуют.
+ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/*
+ * Шапка: прячется при прокрутке вниз и возвращается при прокрутке вверх
+ * (класс ставит SiteBehavior). Закрепление остаётся sticky — сдвигаем только
+ * по Y, чтобы не ломать поток документа.
+ */
+[data-site-header] {
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+  will-change: transform;
+}
+[data-site-header][data-scrolled="true"] {
+  box-shadow: 0 10px 30px -22px rgba(36, 26, 17, 0.55);
+}
+[data-site-header].is-hidden {
+  transform: translateY(-100%);
+}
+
+/*
+ * Мягкое появление блоков. Скрываем .reveal только после того, как JS
+ * выставил data-reveal-ready: без JavaScript контент виден сразу.
+ */
+[data-reveal-ready="true"] .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-reveal-ready="true"] .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .skeleton { animation: none; }
+
+  [data-site-header] {
+    transition: none;
+  }
+  [data-site-header].is-hidden {
+    transform: none;
+  }
+
+  [data-reveal-ready="true"] .reveal,
+  [data-reveal-ready="true"] .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
