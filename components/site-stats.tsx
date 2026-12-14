@@ -14,10 +14,13 @@ export function SiteStatsPanel({
   initial,
   tone = "dark",
   compact = false,
+  headingLevel = "h3",
 }: {
   initial: SiteStats;
   tone?: "dark" | "light";
   compact?: boolean;
+  /** Уровень заголовка зависит от места: в сайдбаре форума рядом нет h2. */
+  headingLevel?: "h2" | "h3";
 }) {
   const [stats, setStats] = useState(initial);
   const dark = tone === "dark";
@@ -57,16 +60,29 @@ export function SiteStatsPanel({
         compact && "p-4",
       )}
     >
-      <h3
-        id="site-stats-heading"
-        className={cn(
-          "flex items-center gap-2 text-sm font-semibold",
-          dark ? "text-amber-100" : "text-stone-900",
-        )}
-      >
-        <Activity size={16} aria-hidden />
-        Живая статистика
-      </h3>
+      {headingLevel === "h2" ? (
+        <h2
+          id="site-stats-heading"
+          className={cn(
+            "flex items-center gap-2 text-sm font-semibold",
+            dark ? "text-amber-100" : "text-stone-900",
+          )}
+        >
+          <Activity size={16} aria-hidden />
+          Живая статистика
+        </h2>
+      ) : (
+        <h3
+          id="site-stats-heading"
+          className={cn(
+            "flex items-center gap-2 text-sm font-semibold",
+            dark ? "text-amber-100" : "text-stone-900",
+          )}
+        >
+          <Activity size={16} aria-hidden />
+          Живая статистика
+        </h3>
+      )}
 
       <dl
         className={cn(

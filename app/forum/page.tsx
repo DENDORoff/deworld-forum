@@ -230,7 +230,7 @@ async function LatestTopicsSidebar() {
 
   return (
     <div className="space-y-6">
-      <SiteStatsPanel initial={stats} tone="light" compact />
+      <SiteStatsPanel initial={stats} tone="light" compact headingLevel="h2" />
       <div className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
         <h2 className="flex items-center gap-2 font-semibold text-stone-900">
           <BookOpenCheck size={18} className="text-orange-500" aria-hidden />

@@ -38,7 +38,7 @@ function ChannelLink({ href, label = "Перейти на канал" }: { href:
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700"
+      className="on-light focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-800"
     >
       <MonitorPlay size={16} aria-hidden /> {label}
     </a>
@@ -83,6 +83,9 @@ export function YouTubeCarousel() {
   const [data, setData] = useState<YouTubeResponse | null>(null);
   const [index, setIndex] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  // Плеер YouTube грузится только после нажатия: фасад с обложкой весит
+  // десятки килобайт вместо мегабайта сторонних скриптов.
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -142,21 +145,46 @@ export function YouTubeCarousel() {
 
   const current = videos[index % videos.length];
   const currentUrl = videoUrl(current)!;
-  const prev = () => setIndex((i) => (i - 1 + videos.length) % videos.length);
-  const next = () => setIndex((i) => (i + 1) % videos.length);
+  const show = (nextIndex: number) => {
+    setIndex((nextIndex + videos.length) % videos.length);
+    setPlaying(false);
+  };
+  const prev = () => show(index - 1);
+  const next = () => show(index + 1);
 
   return (
     <div>
       <div className="overflow-hidden rounded-2xl border border-orange-100 bg-espresso shadow-sm">
-        <iframe
-          key={current.videoId}
-          src={`https://www.youtube-nocookie.com/embed/${current.videoId}?rel=0`}
-          title={current.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          loading="lazy"
-          className="aspect-video w-full"
-        />
+        {playing ? (
+          <iframe
+            key={current.videoId}
+            src={`https://www.youtube-nocookie.com/embed/${current.videoId}?rel=0&autoplay=1`}
+            title={current.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="aspect-video w-full"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setPlaying(true)}
+            aria-label={`Смотреть видео: ${current.title}`}
+            className="focus-ring group relative block aspect-video w-full"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`https://i.ytimg.com/vi/${current.videoId}/hqdefault.jpg`}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+            <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/40">
+              <span className="on-light flex h-16 w-16 items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition-transform group-hover:scale-105">
+                <Play size={30} fill="currentColor" aria-hidden />
+              </span>
+            </span>
+          </button>
+        )}
       </div>
 
       <div className="mt-2 flex items-start justify-between gap-3">
@@ -165,7 +193,7 @@ export function YouTubeCarousel() {
           href={currentUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="focus-ring shrink-0 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-700"
+          className="on-light focus-ring shrink-0 rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-800"
         >
           Смотреть на YouTube
         </a>
@@ -186,7 +214,7 @@ export function YouTubeCarousel() {
             <li key={video.videoId} className="shrink-0">
               <button
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => show(i)}
                 aria-current={i === index % videos.length}
                 aria-label={`Видео: ${video.title}`}
                 className={`focus-ring group w-40 overflow-hidden rounded-xl border text-left transition-all ${

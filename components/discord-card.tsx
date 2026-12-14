@@ -32,6 +32,9 @@ export function DiscordCard() {
       ? { status: "ready", guildId: envGuildId }
       : { status: "loading" },
   );
+  // iframe Discord ставит сторонние cookie и тянет свой скрипт, поэтому
+  // грузим его только по явному нажатию.
+  const [widgetLoaded, setWidgetLoaded] = useState(false);
 
   useEffect(() => {
     // ID из NEXT_PUBLIC известен на этапе сборки — лишний запрос не нужен.
@@ -76,24 +79,45 @@ export function DiscordCard() {
             <p className="text-sm text-stone-500">Подключаем Discord…</p>
           </div>
         ) : state.status === "ready" ? (
-          <>
-            <div className="mx-auto w-full max-w-[350px] overflow-hidden rounded-xl bg-[#f2f3f5] shadow-sm ring-1 ring-orange-100">
-              <iframe
-                title="Официальный виджет сервера DEWORLD в Discord"
-                src={`https://discord.com/widget?id=${encodeURIComponent(state.guildId)}&theme=${theme}`}
-                width={350}
-                height={500}
-                allowTransparency
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
-                className="block h-[500px] w-full border-0"
-              />
+          widgetLoaded ? (
+            <>
+              <div className="mx-auto w-full max-w-[350px] overflow-hidden rounded-xl bg-[#f2f3f5] shadow-sm ring-1 ring-orange-100">
+                <iframe
+                  title="Официальный виджет сервера DEWORLD в Discord"
+                  src={`https://discord.com/widget?id=${encodeURIComponent(state.guildId)}&theme=${theme}`}
+                  width={350}
+                  height={500}
+                  allowTransparency
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                  className="block h-[500px] w-full border-0"
+                />
+              </div>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
+                <Users size={12} aria-hidden /> Онлайн и участники — прямо из Discord
+              </p>
+            </>
+          ) : (
+            <div className="flex flex-col items-center justify-center rounded-xl bg-orange-50/60 px-6 py-10 text-center ring-1 ring-orange-100">
+              <Users size={28} className="text-[#5865F2]" aria-hidden />
+              <p className="mt-2 text-sm font-medium text-stone-700">
+                Участники и онлайн-статус
+              </p>
+              <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-stone-500">
+                Виджет Discord загрузится только по вашему нажатию — без сторонних
+                cookie при открытии страницы.
+              </p>
+              <button
+                type="button"
+                onClick={() => setWidgetLoaded(true)}
+                className="focus-ring on-light mt-4 inline-flex items-center gap-2 rounded-xl border border-[#5865F2]/30 bg-white px-4 py-2 text-sm font-semibold text-[#4752c4] transition-colors hover:bg-[#5865F2]/5"
+              >
+                <MessageCircle size={15} aria-hidden />
+                Показать виджет
+              </button>
             </div>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
-              <Users size={12} aria-hidden /> Онлайн и участники — прямо из Discord
-            </p>
-          </>
+          )
         ) : (
           <ul className="space-y-1.5 text-sm text-stone-600">
             <li>• Живой чат проекта и вопросы новичков</li>

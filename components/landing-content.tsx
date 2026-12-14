@@ -132,7 +132,11 @@ export async function LandingContent() {
                 alt="Воксельный персонаж DEWORLD на фоне острова и облаков"
                 width={1556}
                 height={1556}
-                priority
+                // LCP-картинка первого экрана: preload вставляет <link> в head,
+                // sizes не даёт браузеру скачать 3840px для 380–560px слота.
+                preload
+                fetchPriority="high"
+                sizes="(min-width: 1024px) 560px, (min-width: 640px) 90vw, 100vw"
                 className="aspect-square w-full rounded-3xl object-cover shadow-2xl shadow-orange-900/20 ring-1 ring-orange-200/60"
               />
               <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 on-dark rounded-xl bg-stone-950/80 px-4 py-2 text-sm font-semibold text-amber-300 ring-1 ring-white/20 backdrop-blur">
