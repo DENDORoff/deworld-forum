@@ -133,7 +133,7 @@ async function TopicContent({
         </p>
         <Link
           href="/premium"
-          className="focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-semibold text-stone-950 hover:bg-amber-400"
+          className="on-light focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-semibold text-stone-950 hover:bg-amber-400"
         >
           <Crown size={18} aria-hidden />
           Узнать о Премиум

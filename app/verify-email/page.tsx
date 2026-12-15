@@ -59,7 +59,7 @@ async function VerifyContent({
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/forum"
-            className="focus-ring inline-flex items-center rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+            className="focus-ring inline-flex items-center rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
           >
             Перейти на форум
           </Link>

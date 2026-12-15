@@ -51,7 +51,7 @@ export function DangerZone() {
       <button
         type="submit"
         disabled={!armed || isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+        className="on-light focus-ring inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {isPending ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
         Удалить аккаунт

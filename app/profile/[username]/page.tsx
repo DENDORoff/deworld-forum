@@ -176,11 +176,11 @@ async function ProfileContent({
                 <li
                   key={achievement.key}
                   title={`${achievement.description}\nПолучено: ${formatDate(unlockedAt)}`}
-                  className="flex flex-col items-center rounded-2xl border border-amber-200/70 bg-gradient-to-b from-amber-50 to-white p-4 text-center shadow-sm"
+                  className="flex flex-col items-center rounded-2xl border border-amber-200/70 bg-amber-50 p-4 text-center shadow-sm"
                 >
                   <span
                     aria-hidden
-                    className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 font-display text-lg text-white shadow"
+                    className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500 font-display text-lg text-white shadow"
                   >
                     {achievement.title.trim().charAt(0).toUpperCase()}
                   </span>

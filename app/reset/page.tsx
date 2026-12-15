@@ -50,7 +50,7 @@ async function ResetContent({
         </p>
         <Link
           href="/forgot"
-          className="focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-orange-600"
+          className="focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-brand-hover"
         >
           Запросить сброс снова
         </Link>

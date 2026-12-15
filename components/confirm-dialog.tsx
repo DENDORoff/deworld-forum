@@ -109,7 +109,7 @@ export function ConfirmDialog() {
             type="button"
             autoFocus
             onClick={() => close(true)}
-            className="focus-ring rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+            className="on-light focus-ring rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
           >
             Удалить
           </button>

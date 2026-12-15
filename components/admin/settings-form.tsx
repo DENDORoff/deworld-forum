@@ -81,7 +81,7 @@ export function SettingsForm({
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
+        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
       >
         {isPending ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
         Сохранить настройки

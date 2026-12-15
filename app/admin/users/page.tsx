@@ -93,7 +93,7 @@ async function AdminUsersContent({
         <button
           type="submit"
           aria-label="Найти"
-          className="focus-ring h-11 rounded-r-xl border border-orange-500 bg-orange-500 px-4 text-white hover:bg-orange-600"
+          className="focus-ring h-11 rounded-r-xl border border-orange-500 bg-orange-500 px-4 text-white hover:bg-brand-hover"
         >
           <Search size={17} />
         </button>

@@ -20,11 +20,13 @@ export function SiteBehavior() {
     // ── Инерционная прокрутка ────────────────────────────────────────────
     // autoRaf: Lenis сам крутит цикл анимации; anchors: плавный переход
     // по #ссылкам внутри страницы; respectReducedMotion включён по умолчанию.
+    // lerp вместо duration — короткий инерционный хвост, как в dendoroff.github.io:
+    // прокрутка догоняет колесо почти сразу, но без резких рывков.
     const lenis = new Lenis({
-      duration: 1.05,
+      lerp: 0.12,
       smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1.15,
+      touchMultiplier: 1.5,
       autoRaf: true,
       anchors: true,
     });

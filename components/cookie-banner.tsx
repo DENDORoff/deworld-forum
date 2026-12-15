@@ -106,7 +106,7 @@ export function CookieBanner() {
               <button
                 type="button"
                 onClick={() => save({ analytics: true, marketing: true })}
-                className="focus-ring rounded-xl bg-orange-500 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+                className="focus-ring rounded-xl bg-orange-500 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
               >
                 Принять все
               </button>
@@ -165,7 +165,7 @@ export function CookieBanner() {
               <button
                 type="button"
                 onClick={() => save({ analytics, marketing })}
-                className="focus-ring rounded-xl bg-orange-500 px-3.5 py-2 text-sm font-semibold text-white hover:bg-orange-600"
+                className="focus-ring rounded-xl bg-orange-500 px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-hover"
               >
                 Сохранить выбор
               </button>

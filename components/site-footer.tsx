@@ -56,21 +56,21 @@ export async function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube-канал"
-                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-red-600/10 text-red-400 transition-colors hover:bg-red-600 hover:text-white"
+                className="on-light focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-red-600/10 text-red-400 transition-colors hover:bg-red-600 hover:text-white"
               >
                 <Play size={20} aria-hidden />
               </a>
               <a
                 href={`mailto:${requisites.emailPrivacy}`}
                 aria-label="Почта поддержки"
-                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-stone-500/10 text-stone-400 transition-colors hover:bg-stone-500 hover:text-white"
+                className="on-light focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-stone-500/10 text-stone-400 transition-colors hover:bg-stone-500 hover:text-white"
               >
                 <Mail size={20} aria-hidden />
               </a>
               <Link
                 href="/"
                 aria-label="Главная страница"
-                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 transition-colors hover:bg-amber-500 hover:text-white"
+                className="on-light focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 transition-colors hover:bg-amber-500 hover:text-white"
               >
                 <Users size={20} aria-hidden />
               </Link>

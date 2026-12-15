@@ -165,7 +165,7 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
           isPending ||
           (step === "credentials" ? !canSubmitCredentials : !canSubmitTotp)
         }
-        className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-white shadow-sm shadow-orange-500/30 transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-white shadow-sm shadow-orange-500/30 transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? (
           <Loader2 size={18} className="animate-spin" aria-hidden />

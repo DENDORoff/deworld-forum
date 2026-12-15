@@ -93,7 +93,7 @@ export function UserAvatar({
       aria-hidden
       style={{ width: size, height: size, fontSize: Math.max(11, size / 2.6) }}
       className={cn(
-        "inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-orange-400 to-amber-500 font-bold text-white ring-1 ring-orange-300",
+        "inline-flex items-center justify-center rounded-xl bg-orange-500 font-bold text-white ring-1 ring-orange-300",
         className,
       )}
     >

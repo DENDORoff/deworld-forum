@@ -117,7 +117,7 @@ export function WebauthnSection({
             "focus-ring inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-60",
             registering
               ? "border-stone-200 bg-stone-100 text-stone-500"
-              : "border-orange-500 bg-orange-500 text-white hover:bg-orange-600",
+              : "border-orange-500 bg-orange-500 text-white hover:bg-brand-hover",
           )}
         >
           {registering ? (

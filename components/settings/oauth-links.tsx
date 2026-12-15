@@ -135,7 +135,7 @@ export async function OAuthLinks({
                     "focus-ring inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                     isLinked
                       ? "border border-stone-200 bg-white text-stone-700 hover:border-red-300 hover:text-red-700"
-                      : "bg-stone-900 text-amber-300 hover:bg-stone-800",
+                      : "on-light bg-stone-900 text-amber-300 hover:bg-stone-800",
                   )}
                 >
                   {isLinked ? (

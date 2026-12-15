@@ -96,7 +96,7 @@ export async function SiteHeader() {
               </Link>
               <Link
                 href="/signup"
-                className="focus-ring inline-flex items-center rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-orange-500/30 transition-colors hover:bg-orange-600"
+                className="focus-ring inline-flex items-center rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-orange-500/30 transition-colors hover:bg-brand-hover"
               >
                 Регистрация
               </Link>

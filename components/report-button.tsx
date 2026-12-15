@@ -103,7 +103,7 @@ export function ReportButton({
               <button
                 type="submit"
                 disabled={isPending}
-                className="focus-ring rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+                className="focus-ring rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
               >
                 {isPending ? "Отправляем…" : "Отправить"}
               </button>

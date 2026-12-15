@@ -3,7 +3,7 @@ export function LandingSkeleton() {
   return (
     <div aria-hidden>
       {/* Hero */}
-      <div className="bg-gradient-to-b from-orange-50/80 via-white to-white">
+      <div className="bg-orange-50/50">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
           <div className="min-w-0 lg:col-span-6">
             <div className="skeleton h-7 w-48 rounded-full" />

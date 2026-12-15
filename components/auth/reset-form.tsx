@@ -33,7 +33,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <button
           type="button"
           onClick={() => router.push("/signin")}
-          className="focus-ring mt-6 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-orange-600"
+          className="focus-ring mt-6 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-brand-hover"
         >
           Войти с новым паролем
         </button>
@@ -109,7 +109,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
+        className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
       >
         {isPending ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} aria-hidden />}
         Сохранить новый пароль

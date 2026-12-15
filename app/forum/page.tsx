@@ -43,7 +43,7 @@ export default function ForumPage() {
   return (
     <>
       {/* ── Шапка раздела + поиск ─────────────────────────────────── */}
-      <section className="border-b border-orange-100 bg-gradient-to-b from-orange-50/70 to-white">
+      <section className="border-b border-orange-100 bg-orange-50/50">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-600">
             Форум
@@ -75,7 +75,7 @@ export default function ForumPage() {
             <button
               type="submit"
               aria-label="Найти"
-              className="focus-ring h-12 rounded-r-xl border border-orange-500 bg-orange-500 px-5 text-white transition-colors hover:bg-orange-600"
+              className="focus-ring h-12 rounded-r-xl border border-orange-500 bg-orange-500 px-5 text-white transition-colors hover:bg-brand-hover"
             >
               <Search size={20} aria-hidden />
             </button>

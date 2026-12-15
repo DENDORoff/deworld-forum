@@ -95,7 +95,7 @@ async function SearchContent({
         <button
           type="submit"
           aria-label="Найти"
-          className="focus-ring h-12 rounded-r-xl border border-orange-500 bg-orange-500 px-5 text-white transition-colors hover:bg-orange-600"
+          className="focus-ring h-12 rounded-r-xl border border-orange-500 bg-orange-500 px-5 text-white transition-colors hover:bg-brand-hover"
         >
           <Search size={20} aria-hidden />
         </button>
@@ -114,7 +114,7 @@ async function SearchContent({
             </p>
             <Link
               href="/forum/new"
-              className="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
+              className="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
             >
               Создать тему
             </Link>

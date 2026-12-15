@@ -63,7 +63,7 @@ export async function LandingContent() {
     <>
       {/* ── Анонс из админки ─────────────────────────────────────────── */}
       {announcement && (
-        <div className="border-b border-amber-200 bg-gradient-to-r from-amber-100 via-orange-100 to-amber-100">
+        <div className="border-b border-amber-200 bg-amber-100">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 text-sm text-amber-900 sm:px-6">
             <Megaphone size={16} className="shrink-0 text-orange-600" aria-hidden />
             <p className="min-w-0 truncate" title={announcement}>
@@ -80,7 +80,7 @@ export async function LandingContent() {
       )}
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-orange-50/80 via-white to-white">
+      <section className="relative overflow-hidden bg-orange-50/50">
         <div className="dot-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
           <div className="min-w-0 lg:col-span-6">
@@ -89,7 +89,7 @@ export async function LandingContent() {
             </p>
             <h1 className="mt-5 font-display text-3xl leading-[1.12] text-stone-900 sm:text-4xl xl:text-5xl">
               Всё ещё Minecraft,{" "}
-              <span className="bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 bg-clip-text text-transparent">
+              <span className="text-orange-600">
                 просто лучше.
               </span>
             </h1>
@@ -102,7 +102,7 @@ export async function LandingContent() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="#server"
-                className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3.5 text-base font-semibold text-white shadow-md shadow-orange-500/30 transition-all hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/40"
+                className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3.5 text-base font-semibold text-white shadow-md shadow-orange-500/30 transition-all hover:bg-brand-hover hover:shadow-lg hover:shadow-orange-500/40"
               >
                 Начать играть
                 <ArrowRight size={18} aria-hidden />
@@ -125,7 +125,7 @@ export async function LandingContent() {
             <div className="relative mx-auto max-w-md lg:max-w-none">
               <div
                 aria-hidden
-                className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-gradient-to-tr from-orange-200/60 via-amber-100/40 to-transparent blur-2xl"
+                className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-orange-200/40 blur-2xl"
               />
               <Image
                 src="/brand/hero-voxel.jpg"
@@ -297,7 +297,7 @@ export async function LandingContent() {
             </p>
           </div>
           <div className="min-w-0 lg:col-span-5">
-            <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-100 via-orange-100 to-amber-50 p-7 text-center shadow-sm">
+            <div className="rounded-2xl border border-amber-200/80 bg-amber-50 p-7 text-center shadow-sm">
               <Crown size={44} className="mx-auto text-amber-500" strokeWidth={1.5} aria-hidden />
               <p className="mt-4 font-display text-xl text-stone-900">Премиум DEWORLD</p>
               <p className="mt-2 text-sm text-stone-600">
@@ -306,7 +306,7 @@ export async function LandingContent() {
               </p>
               <Link
                 href="/premium"
-                className="on-dark focus-ring mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-5 py-3 font-semibold text-amber-300 transition-colors hover:bg-stone-800"
+                className="on-light focus-ring mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3 font-semibold text-amber-300 transition-colors hover:bg-stone-800"
               >
                 Оформить подписку
                 <ArrowRight size={17} aria-hidden />
@@ -392,7 +392,7 @@ export async function LandingContent() {
               </p>
               <Link
                 href="/signup"
-                className="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
+                className="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
               >
                 Создать аккаунт
                 <ArrowRight size={16} aria-hidden />
@@ -437,7 +437,7 @@ export async function LandingContent() {
       </section>
 
       {/* ── Финальный CTA ────────────────────────────────────────────── */}
-      <section className="on-dark relative overflow-hidden bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 py-14 text-center">
+      <section className="on-light relative overflow-hidden bg-orange-700 py-14 text-center">
         <div className="dot-grid-dark pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative mx-auto max-w-3xl px-4">
           <h2 className="font-display text-2xl leading-tight text-white sm:text-3xl">

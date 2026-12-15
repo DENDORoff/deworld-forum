@@ -129,7 +129,7 @@ async function PremiumContent() {
               href={DISCORD_INVITE}
               target="_blank"
               rel="noopener noreferrer"
-              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-stone-900 px-8 py-4 text-base font-semibold text-amber-300 transition-colors hover:bg-stone-800"
+              className="on-light focus-ring inline-flex items-center gap-2 rounded-xl bg-stone-900 px-8 py-4 text-base font-semibold text-amber-300 transition-colors hover:bg-stone-800"
             >
               Оформить в Discord
             </a>

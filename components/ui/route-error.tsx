@@ -49,7 +49,7 @@ export function RouteError({
         <button
           type="button"
           onClick={reset}
-          className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
+          className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-hover"
         >
           <RotateCcw size={17} aria-hidden />
           Попробовать снова

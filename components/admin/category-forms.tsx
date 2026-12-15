@@ -123,7 +123,7 @@ export function CreateCategoryForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="focus-ring ml-auto inline-flex shrink-0 items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
+          className="focus-ring ml-auto inline-flex shrink-0 items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
         >
           {isPending ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
           Создать

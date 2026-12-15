@@ -64,7 +64,7 @@ export function ProfileForm({
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
+        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
       >
         {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         Сохранить
@@ -78,16 +78,18 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
 
   return (
     <form action={formAction} className="space-y-4">
-      <div className="mt-1.5 flex items-center gap-2">
-        <span className="inline-flex items-center rounded-l-xl border border-r-0 border-stone-200 bg-stone-50 px-4 text-stone-400">
-          @
-        </span>
-        <FormField
-          id="username"
-          label="Логин на форуме"
-          hint="Логин фигурирует в ссылках на профиль. Меняйте осознанно."
-          className="mt-0"
-        >
+      <FormField
+        id="username"
+        label="Логин на форуме"
+        hint="Логин фигурирует в ссылках на профиль. Меняйте осознанно."
+      >
+        <div className="flex">
+          <span
+            aria-hidden
+            className="inline-flex items-center rounded-l-xl border border-r-0 border-stone-200 bg-stone-50 px-4 text-stone-400"
+          >
+            @
+          </span>
           <FormInput
             id="username"
             name="username"
@@ -95,10 +97,10 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
             required
             pattern="[A-Za-z0-9_]{3,24}"
             defaultValue={defaultUsername}
-            className="rounded-l-none rounded-r-xl"
+            className="min-w-0 flex-1 rounded-l-none rounded-r-xl"
           />
-        </FormField>
-      </div>
+        </div>
+      </FormField>
       <FormMessage state={state} />
       <button
         type="submit"
@@ -164,7 +166,7 @@ export function PasswordForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[#1e3a52] px-5 py-2.5 text-sm font-semibold text-sky-50 transition-colors hover:bg-[#274a68] disabled:opacity-60"
+        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-900 disabled:opacity-60"
       >
         {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         Изменить пароль
