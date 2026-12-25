@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
-import { siteUrl } from "@/lib/utils";
+import { TelegramWidget } from "@/components/auth/telegram-widget";
+import { safeCallbackUrl } from "@/lib/safe-callback";
+import { getServerSession } from "@/lib/server-auth";
+import { telegramBotUsername } from "@/lib/telegram";
 
 export const metadata: Metadata = {
   title: "Вход через Telegram",
@@ -15,55 +19,51 @@ export default function TelegramSignInPage({
   searchParams: Promise<{ callbackUrl?: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="skeleton h-96 rounded-2xl" />}>
-      <TelegramSignInContent searchParams={searchParams} />
-    </Suspense>
+    <section className="mx-auto max-w-lg px-4 py-14 sm:px-6 lg:py-20">
+      <Suspense fallback={<div className="skeleton h-64 rounded-2xl" />}>
+        <TelegramContent searchParams={searchParams} />
+      </Suspense>
+    </section>
   );
 }
 
-async function TelegramSignInContent({
+async function TelegramContent({
   searchParams,
 }: {
   searchParams: Promise<{ callbackUrl?: string }>;
 }) {
-  const { callbackUrl } = await searchParams;
-  const cb = callbackUrl ?? "/forum";
-  const authUrl = new URL(cb, siteUrl()).toString();
+  const [{ callbackUrl }, session, bot] = await Promise.all([
+    searchParams,
+    getServerSession(),
+    telegramBotUsername(),
+  ]);
+  const linking = Boolean(session?.user?.id);
+  const back = linking ? "/settings#oauth" : "/signin";
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:py-16">
-      <h1 className="font-display text-2xl text-stone-900">Вход через Telegram</h1>
-      <p className="mt-3 max-w-md leading-relaxed text-stone-600">
-        Нажмите кнопку ниже, чтобы войти через Telegram. Мы запросим только ваш никнейм и
-        ID аккаунта — номер телефона и контакты не передаются.
+    <div className="panel p-8 text-center">
+      <h1 className="font-display text-2xl text-stone-900">
+        {linking ? "Привязка Telegram" : "Вход через Telegram"}
+      </h1>
+      <p className="mx-auto mt-3 max-w-sm leading-relaxed text-stone-600">
+        Telegram передаст имя, никнейм и фото профиля. Номер телефона и контакты мы не
+        получаем.
       </p>
-
-      <div className="mt-8 flex justify-center">
-        <script
-          async
-          src="https://telegram.org/js/telegram-widget.js?2"
-          data-telegram-login="deworld_bot"
-          data-size="medium"
-          data-corner-radius="8"
-          data-userpic="true"
-          data-request-access="write"
-          data-auth-url={authUrl}
-        />
-        <div
-          className="telegram-login-widget"
-          data-bot-name="deworld_bot"
-          data-request-access="write"
-          data-size="medium"
-          data-corner-radius="8"
-          data-userpic="true"
-          data-auth-url={authUrl}
-        />
+      <div className="mt-8">
+        {bot ? (
+          <TelegramWidget bot={bot} callbackUrl={safeCallbackUrl(callbackUrl)} />
+        ) : (
+          <p role="alert" className="text-sm text-red-700">
+            Telegram сейчас недоступен. Выберите другой способ входа.
+          </p>
+        )}
       </div>
-
-      <p className="mt-6 text-sm text-stone-500">
-        Если кнопка не отображается, убедитесь, что у вас есть аккаунт Telegram и бот
-        @deworld_bot настроен администратором.
-      </p>
-    </section>
+      <Link
+        href={back}
+        className="focus-ring mt-8 inline-block text-sm font-semibold text-orange-700 hover:underline"
+      >
+        {linking ? "Вернуться в настройки" : "Другие способы входа"}
+      </Link>
+    </div>
   );
 }

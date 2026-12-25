@@ -20,7 +20,7 @@ export function SettingsForm({
 
   return (
     <form action={formAction} className="mt-6 space-y-6">
-      <div className="rounded-2xl border border-stone-100 bg-white p-6 shadow-sm">
+      <div className="panel p-6">
         <label htmlFor="site_announcement" className="text-sm font-semibold text-stone-800">
           Объявление на сайте
         </label>
@@ -38,7 +38,7 @@ export function SettingsForm({
         />
       </div>
 
-      <div className="rounded-2xl border border-stone-100 bg-white p-6 shadow-sm">
+      <div className="panel p-6">
         <label htmlFor="premium_price_label" className="text-sm font-semibold text-stone-800">
           Подпись о стоимости премиума
         </label>
@@ -81,7 +81,7 @@ export function SettingsForm({
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+        className="btn-primary focus-ring px-6 py-3"
       >
         {isPending ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
         Сохранить настройки

@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "deworld-forum",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Имя сервиса должно совпадать с "name" выше.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "deworld-forum" }],
+  "images": { "binding": "IMAGES" },
+  // Кеш страниц. Бакет создаётся один раз: npx wrangler r2 bucket create deworld-forum-cache
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "deworld-forum-cache" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }
+  ],
+  // Секреты и адрес сайта задаются через wrangler secret, а не здесь.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

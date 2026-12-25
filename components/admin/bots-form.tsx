@@ -75,9 +75,9 @@ export function BotsForm({ config }: { config: BotsConfig }) {
       </div>
 
       {/* Discord */}
-      <section className="rounded-2xl border border-stone-100 bg-white p-6 shadow-sm" aria-labelledby="dc-heading">
+      <section className="panel p-6" aria-labelledby="dc-heading">
         <h2 id="dc-heading" className="flex items-center gap-2 font-display text-lg text-stone-900">
-          <Webhook size={18} className="text-[#5865F2]" aria-hidden />
+          <Webhook size={18} className="text-orange-500" aria-hidden />
           Discord
         </h2>
         <p className="mt-1 text-xs text-stone-500">
@@ -140,7 +140,7 @@ export function BotsForm({ config }: { config: BotsConfig }) {
       </section>
 
       {/* Telegram */}
-      <section className="rounded-2xl border border-stone-100 bg-white p-6 shadow-sm" aria-labelledby="tg-heading">
+      <section className="panel p-6" aria-labelledby="tg-heading">
         <h2 id="tg-heading" className="font-display text-lg text-stone-900">Telegram</h2>
         <p className="mt-1 text-xs text-stone-500">
           Создайте бота у <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 hover:underline">@BotFather</a> → /newbot → скопируйте токен.
@@ -225,7 +225,7 @@ export function BotsForm({ config }: { config: BotsConfig }) {
           {(Object.keys(EVENT_LABELS) as BotEvent[]).map((event) => {
             const ev = config.events[event];
             return (
-              <li key={event} className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm">
+              <li key={event} className="panel p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <label className="flex cursor-pointer items-center gap-2 font-semibold text-stone-900">
                     <input
@@ -276,12 +276,12 @@ export function BotsForm({ config }: { config: BotsConfig }) {
                   />
                 </div>
                 {previewEnabled[event] && (
-                  <div className="mt-2 rounded-xl bg-[#201405] p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-400/80">Превью</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-amber-100">
+                  <div className="mt-2 rounded-xl bg-stone-50 p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-400">Превью</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-stone-800">
                       {renderPreview(ev?.title ?? "")}
                     </p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm leading-snug text-orange-100/90">
+                    <p className="mt-1 whitespace-pre-wrap text-sm leading-snug text-stone-600">
                       {renderPreview(ev?.message ?? "")}
                     </p>
                   </div>
@@ -299,7 +299,7 @@ export function BotsForm({ config }: { config: BotsConfig }) {
             <button
               type="submit"
               disabled={isTesting}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-800 disabled:opacity-50"
+              className="btn-secondary focus-ring px-4 py-2.5 text-sm"
             >
               {isTesting ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
               Отправить тест
@@ -312,7 +312,7 @@ export function BotsForm({ config }: { config: BotsConfig }) {
         <button
           type="submit"
           disabled={isPending}
-          className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+          className="btn-primary focus-ring px-6 py-3"
         >
           {isPending ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
           Сохранить настройки

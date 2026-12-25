@@ -9,11 +9,9 @@ import { cn } from "@/lib/utils";
 export function CopyIpButton({
   ip,
   className,
-  dark = false,
 }: {
   ip: string;
   className?: string;
-  dark?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -49,13 +47,7 @@ export function CopyIpButton({
       type="button"
       onClick={copy}
       aria-live="polite"
-      className={cn(
-        "focus-ring inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors",
-        dark
-          ? "bg-white/10 text-amber-100 ring-1 ring-white/15 hover:bg-white/15"
-          : "border border-orange-200 bg-orange-50 text-orange-900 hover:bg-orange-100",
-        className,
-      )}
+      className={cn("btn-secondary focus-ring px-4 py-2.5 text-sm", className)}
     >
       {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
       {copied ? "IP скопирован!" : ip}

@@ -87,7 +87,7 @@ async function NotificationsContent({
           <form action={markAllNotificationsReadAction}>
             <button
               type="submit"
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-800"
+              className="btn-secondary focus-ring px-4 py-2.5 text-sm"
             >
               <CheckCheck size={16} aria-hidden />
               Отметить все прочитанными

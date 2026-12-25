@@ -14,6 +14,7 @@ import "server-only";
 
 import { headers } from "next/headers";
 
+import { ipFromHeaders } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 
 export const AUTH_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -38,8 +39,7 @@ export interface AuthSessionList {
 async function requestMeta(): Promise<{ ipAddress: string | null; userAgent: string | null }> {
   try {
     const h = await headers();
-    const ip =
-      h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip") ?? null;
+    const ip = ipFromHeaders(h);
     const ua = h.get("user-agent");
     return {
       ipAddress: ip ? ip.slice(0, 64) : null,
@@ -123,14 +123,18 @@ export async function deleteAuthSession(userId: string, sessionId: string): Prom
   }
 }
 
-/** Завершает все сессии пользователя. */
-export async function deleteAllAuthSessions(userId: string): Promise<void> {
+/** Завершает все сессии пользователя, кроме keepSessionId, если он передан. */
+export async function deleteAllAuthSessions(
+  userId: string,
+  keepSessionId?: string | null,
+): Promise<void> {
+  const where = { userId, ...(keepSessionId ? { NOT: { id: keepSessionId } } : {}) };
   try {
-    const rows = await prisma.session.findMany({ where: { userId }, select: { id: true } });
+    const rows = await prisma.session.findMany({ where, select: { id: true } });
     for (const row of rows) {
       verifyCache.set(row.id, { valid: false, until: Date.now() + VERIFY_CACHE_TTL_MS });
     }
-    await prisma.session.deleteMany({ where: { userId } });
+    await prisma.session.deleteMany({ where });
   } catch (error) {
     console.error("[auth-session] не удалось завершить все сессии", error);
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Fingerprint, Loader2, Plus, Trash2 } from "lucide-react";
 import { startRegistration } from "@simplewebauthn/browser";
 
 import { cn } from "@/lib/utils";
@@ -98,10 +98,10 @@ export function WebauthnSection({
     <section
       id="webauthn"
       aria-labelledby="webauthn-heading"
-      className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm"
+      className="panel scroll-mt-24 p-6"
     >
       <h2 id="webauthn-heading" className="font-display text-lg text-stone-900">
-        Ключи доступа (Passkeys)
+        Ключи доступа
       </h2>
       <p className="mt-1 text-sm text-stone-600">
         Вход без пароля через Windows Hello, Touch ID, Face ID или ключ
@@ -117,7 +117,7 @@ export function WebauthnSection({
             "focus-ring inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-60",
             registering
               ? "border-stone-200 bg-stone-100 text-stone-500"
-              : "border-orange-500 bg-orange-500 text-white hover:bg-brand-hover",
+              : "btn-primary",
           )}
         >
           {registering ? (
@@ -153,7 +153,7 @@ export function WebauthnSection({
               className="flex items-center justify-between gap-3 rounded-xl border border-stone-100 bg-stone-50/60 p-3"
             >
               <div className="flex items-center gap-3">
-                <Plus size={18} className="text-orange-500" aria-hidden />
+                <Fingerprint size={18} className="text-orange-500" aria-hidden />
                 <div>
                   <p className="text-sm font-medium text-stone-900">
                     {key.name}
@@ -170,7 +170,7 @@ export function WebauthnSection({
                 type="button"
                 onClick={() => deleteKey(key.id)}
                 aria-label={`Удалить ключ ${key.name}`}
-                className="focus-ring inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                className="btn-secondary focus-ring gap-1 px-3 py-1.5 text-xs"
               >
                 <Trash2 size={14} aria-hidden />
               </button>

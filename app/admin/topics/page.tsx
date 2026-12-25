@@ -64,7 +64,7 @@ async function AdminTopicsContent({
         обсуждений — здесь.
       </p>
 
-      <ul className="mt-6 divide-y divide-stone-100 rounded-2xl border border-stone-100 bg-white shadow-sm">
+      <ul className="panel mt-6 divide-y divide-stone-100">
         {topics.map((topic) => (
           <li key={topic.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">

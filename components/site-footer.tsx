@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, MessageSquare, Play, Users } from "lucide-react";
+import { Mail, MessageSquare, Play } from "lucide-react";
 
 import {
   DISCORD_INVITE,
@@ -9,10 +9,11 @@ import {
   YOUTUBE_CHANNEL_URL,
 } from "@/lib/constants";
 import { CopyIpButton } from "@/components/copy-ip-button";
+import { SiteCounter } from "@/components/site-counter";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { getFooterColumns, getFooterTagline, getOperatorRequisites } from "@/lib/site-content";
 
-/** Футер: тёплый тёмный блок; колонки, слоган и реквизиты редактируются в админке. */
+/** Подвал: колонки, слоган и реквизиты редактируются в админке. */
 export async function SiteFooter() {
   const [columns, tagline, requisites] = await Promise.all([
     getFooterColumns(),
@@ -21,12 +22,12 @@ export async function SiteFooter() {
   ]);
 
   return (
-    <footer className="on-dark bg-espresso text-orange-100/85">
+    <footer className="band border-b-0 text-stone-600">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="min-w-0 md:col-span-4">
             <Link href="/" className="focus-ring inline-flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-espresso-soft ring-1 ring-amber-400/20">
+              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-stone-50 ring-1 ring-stone-200">
                 <Image
                   src="/brand/dw-new.png"
                   alt=""
@@ -35,19 +36,19 @@ export async function SiteFooter() {
                   className="h-9 w-9 object-contain"
                 />
               </span>
-              <span className="font-display text-xl text-amber-50">DEWORLD</span>
+              <span className="font-display text-xl text-stone-900">DEWORLD</span>
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-orange-100">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-stone-600">
               {tagline}
             </p>
-            <CopyIpButton ip={MINECRAFT_HOST} dark className="mt-4" />
+            <CopyIpButton ip={MINECRAFT_HOST} className="mt-4" />
             <div className="mt-4 flex items-center gap-3">
               <a
                 href={DISCORD_INVITE}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Сообщество в Discord"
-                className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-300 transition-colors hover:bg-orange-500 hover:text-white"
+                className="btn-secondary focus-ring h-10 w-10"
               >
                 <MessageSquare size={20} aria-hidden />
               </a>
@@ -56,24 +57,17 @@ export async function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube-канал"
-                className="on-light focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-red-600/10 text-red-400 transition-colors hover:bg-red-600 hover:text-white"
+                className="btn-secondary focus-ring h-10 w-10"
               >
                 <Play size={20} aria-hidden />
               </a>
               <a
                 href={`mailto:${requisites.emailPrivacy}`}
                 aria-label="Почта поддержки"
-                className="on-light focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-stone-500/10 text-stone-400 transition-colors hover:bg-stone-500 hover:text-white"
+                className="btn-secondary focus-ring h-10 w-10"
               >
                 <Mail size={20} aria-hidden />
               </a>
-              <Link
-                href="/"
-                aria-label="Главная страница"
-                className="on-light focus-ring inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 transition-colors hover:bg-amber-500 hover:text-white"
-              >
-                <Users size={20} aria-hidden />
-              </Link>
             </div>
           </div>
 
@@ -83,7 +77,7 @@ export async function SiteFooter() {
               aria-label={column.title}
               className="min-w-0 md:col-span-2"
             >
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
                 {column.title}
               </h2>
               <ul className="mt-3 space-y-2 text-sm">
@@ -94,14 +88,14 @@ export async function SiteFooter() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hover:text-amber-50 underline-offset-2 hover:underline"
+                        className="hover:text-stone-900 underline-offset-2 hover:underline"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="hover:text-amber-50 underline-offset-2 hover:underline"
+                        className="hover:text-stone-900 underline-offset-2 hover:underline"
                       >
                         {link.label}
                       </Link>
@@ -113,33 +107,38 @@ export async function SiteFooter() {
           ))}
 
           <div className="min-w-0 md:col-span-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
               Данные
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
-                <CookieSettingsButton className="focus-ring text-left hover:text-amber-50 underline-offset-2 hover:underline" />
+                <CookieSettingsButton className="focus-ring text-left hover:text-stone-900 underline-offset-2 hover:underline" />
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 border-t border-amber-100/10 pt-6 text-xs leading-relaxed text-orange-100">
+        <div className="mt-12 flex flex-col gap-6 border-t border-stone-200 pt-6 text-xs leading-relaxed text-stone-500 md:flex-row-reverse md:items-start md:justify-between">
+          <div className="shrink-0">
+            <SiteCounter />
+          </div>
+          <div className="max-w-2xl">
           <p>
             © 2026 {SITE_NAME} · DENDOR. Все права защищены. «Minecraft» является товарным
             знаком Mojang Studios. Проект не связан с Mojang или Microsoft.
           </p>
           <p className="mt-2">
             Оператор персональных данных: {requisites.name}. {requisites.address.includes("Заполняется") ? null : `${requisites.address}.`} Реквизиты:{" "}
-            <Link href="/legal/requisites" className="underline underline-offset-2 hover:text-amber-50">
+            <Link href="/legal/requisites" className="underline underline-offset-2 hover:text-stone-900">
               /legal/requisites
             </Link>
             . Вопросы по данным:{" "}
-            <a href={`mailto:${requisites.emailPrivacy}`} className="underline underline-offset-2 hover:text-amber-50">
+            <a href={`mailto:${requisites.emailPrivacy}`} className="underline underline-offset-2 hover:text-stone-900">
               {requisites.emailPrivacy}
             </a>
             .
           </p>
+          </div>
         </div>
       </div>
     </footer>

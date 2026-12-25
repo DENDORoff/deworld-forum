@@ -56,7 +56,7 @@ export function SiteStatsPanel({
       aria-labelledby="site-stats-heading"
       className={cn(
         "rounded-2xl border p-5",
-        dark ? "on-dark border-white/10 bg-white/5" : "border-orange-100 bg-white shadow-sm",
+        dark ? "border-stone-200 bg-stone-50" : "border-orange-100 bg-white shadow-sm",
         compact && "p-4",
       )}
     >
@@ -65,7 +65,7 @@ export function SiteStatsPanel({
           id="site-stats-heading"
           className={cn(
             "flex items-center gap-2 text-sm font-semibold",
-            dark ? "text-amber-100" : "text-stone-900",
+            dark ? "text-stone-800" : "text-stone-900",
           )}
         >
           <Activity size={16} aria-hidden />
@@ -76,7 +76,7 @@ export function SiteStatsPanel({
           id="site-stats-heading"
           className={cn(
             "flex items-center gap-2 text-sm font-semibold",
-            dark ? "text-amber-100" : "text-stone-900",
+            dark ? "text-stone-800" : "text-stone-900",
           )}
         >
           <Activity size={16} aria-hidden />
@@ -95,13 +95,13 @@ export function SiteStatsPanel({
             key={tile.label}
             className={cn(
               "rounded-xl px-3 py-3",
-              dark ? "bg-white/5 ring-1 ring-white/5" : "bg-orange-50/60",
+              dark ? "bg-stone-50 ring-1 ring-stone-200" : "bg-orange-50/60",
             )}
           >
             <dt
               className={cn(
                 "flex items-center gap-1 text-[11px] uppercase tracking-wide",
-                dark ? "text-orange-100/60" : "text-stone-500",
+                dark ? "text-stone-600" : "text-stone-500",
               )}
             >
               <tile.icon size={12} aria-hidden />
@@ -110,7 +110,7 @@ export function SiteStatsPanel({
             <dd
               className={cn(
                 "font-display text-xl",
-                dark ? "text-amber-100" : "text-stone-900",
+                dark ? "text-stone-800" : "text-stone-900",
               )}
             >
               {tile.value}
@@ -120,10 +120,10 @@ export function SiteStatsPanel({
       </dl>
 
       <div className={cn("mt-4", compact ? "text-xs" : "text-sm")}>
-        <p className={cn(dark ? "text-orange-100/70" : "text-stone-500")}>
+        <p className={cn(dark ? "text-stone-600" : "text-stone-500")}>
           В сети сейчас:{" "}
           {stats.nicknames.length > 0 ? (
-            <span className={cn("font-medium", dark ? "text-amber-50" : "text-stone-800")}>
+            <span className={cn("font-medium", dark ? "text-stone-900" : "text-stone-800")}>
               {stats.nicknames.join(", ")}
             </span>
           ) : (
@@ -131,7 +131,7 @@ export function SiteStatsPanel({
           )}
         </p>
         {stats.nicknames.length > 0 && (
-          <p className={cn("mt-1", dark ? "text-orange-100/50" : "text-stone-400")}>
+          <p className={cn("mt-1", dark ? "text-stone-600" : "text-stone-400")}>
             {plural(stats.nicknames.length, "ник", "ника", "ников")} в списке · лимит 12
           </p>
         )}

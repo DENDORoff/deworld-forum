@@ -38,7 +38,7 @@ async function VerifyContent({
 
   return (
     <section className="mx-auto max-w-xl px-4 py-16 sm:px-6">
-      <div className="rounded-2xl border border-orange-100 bg-white p-8 text-center shadow-sm">
+      <div className="panel p-8 text-center">
         <span
           className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${
             result.ok ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-600"
@@ -59,13 +59,13 @@ async function VerifyContent({
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/forum"
-            className="focus-ring inline-flex items-center rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+            className="btn-primary focus-ring px-5 py-2.5 text-sm"
           >
             Перейти на форум
           </Link>
           <Link
             href="/settings"
-            className="focus-ring inline-flex items-center rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-900"
+            className="btn-secondary focus-ring px-5 py-2.5 text-sm"
           >
             В настройки
           </Link>

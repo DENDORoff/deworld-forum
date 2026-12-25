@@ -1,15 +1,16 @@
 /**
  * Серверные действия аутентификации: вход (email+пароль+2FA), регистрация.
- * OAuth-вход выполняется напрямую через signIn на странице /signin.
+ * Провайдеры и проверка их ответов описаны в auth.ts.
  */
 "use server";
 
 import { AuthError, configuredOAuthProviders, signIn } from "@/auth";
+import { clientIp as ipAddress } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { registerSchema } from "@/lib/validations";
 import { rateLimit } from "@/lib/rate-limit";
-import { headers } from "next/headers";
+import { safeCallbackUrl } from "@/lib/safe-callback";
 import { redirect } from "next/navigation";
 
 import { logBotEvent } from "@/lib/bot-logger";
@@ -26,17 +27,6 @@ export interface AuthFormState {
 
 const IDLE: AuthFormState = { status: "idle" };
 
-function safeCallbackUrl(raw: FormDataEntryValue | null | string | undefined): string {
-  if (typeof raw !== "string") return "/forum";
-  if (!raw.startsWith("/") || raw.startsWith("//") || /[\\\r\n]/.test(raw)) return "/forum";
-  return raw.slice(0, 256);
-}
-
-async function ipAddress(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
-}
-
 export async function oauthSignInAction(
   provider: string,
   callbackUrl = "/forum",
@@ -47,7 +37,7 @@ export async function oauthSignInAction(
   }
   // Telegram не использует стандартный OAuth2-флоу — редиректим на свою страницу входа.
   if (provider === "telegram") {
-    redirect(`/signin/telegram?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+    redirect(`/signin/telegram?callbackUrl=${encodeURIComponent(safeCallbackUrl(callbackUrl))}`);
   }
   await signIn(provider, { redirectTo: safeCallbackUrl(callbackUrl) });
 }
@@ -185,7 +175,7 @@ export async function registerAction(
     return { status: "error", message: "Подтвердите, что вы не робот (капча)." };
   }
 
-  const rl = rateLimit(`register:${ip ?? "unknown"}`, 5, 60 * 60 * 1000);
+  const rl = await rateLimit(`register:${ip ?? "unknown"}`, 5, 60 * 60 * 1000);
   if (!rl.success) {
     return { status: "error", message: "Слишком много регистраций с вашего IP. Попробуйте позже." };
   }

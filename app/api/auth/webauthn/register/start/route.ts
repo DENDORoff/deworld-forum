@@ -50,8 +50,8 @@ export async function POST(): Promise<Response> {
       .filter((id): id is string => Boolean(id))
       .map((id) => ({ id })),
     authenticatorSelection: {
-      residentKey: "preferred",
-      userVerification: "preferred",
+      residentKey: "required",
+      userVerification: "required",
     },
   });
 

@@ -52,7 +52,7 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+        className="btn-primary focus-ring w-full px-5 py-3.5"
       >
         {isPending ? <Loader2 size={18} className="animate-spin" /> : <Mail size={18} aria-hidden />}
         Выслать ссылку для сброса

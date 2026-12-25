@@ -1,293 +1,289 @@
 @import "tailwindcss";
 
+/*
+ * Палитра взята из логотипа: чернильный фон и «закат» от жёлтого к оранжевому.
+ *
+ *   ink / stone   нейтральные поверхности, рамки и текст
+ *   orange/amber  единственный акцент (amber — его жёлтый край)
+ *   emerald       «онлайн» и успех
+ *   red           ошибки и удаление
+ *
+ * Других цветов на сайте нет. Тема только тёмная, поэтому шкалы сразу
+ * заданы «наоборот»: 50 — едва заметный фон, 900 — самый яркий текст.
+ */
 @theme {
   --font-sans: var(--font-rubik), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-russo), var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
 
-  /* Базовые тона (светлая тема) — тёплый офф-вайт без чистого белого */
-  --color-cream: #fbf6ee;
-  --color-sand: #f6ede1;
-  --color-espresso: #241a11;
-  --color-espresso-soft: #38291a;
-  /* Основной CTA-цвет — контраст с белым текстом не ниже 4.5:1 */
-  --color-orange-500: #c2410c;
-  /* Наведение основного CTA: всегда темнее базы, а не светлее */
-  --color-brand-hover: #9a3412;
+  --color-ink: #04161d;
+  --color-white: #0a222b;
+
+  --color-stone-50: #0d2832;
+  --color-stone-100: #14343f;
+  --color-stone-200: #214753;
+  --color-stone-300: #3a6572;
+  --color-stone-400: #86a5af;
+  --color-stone-500: #9cb7bf;
+  --color-stone-600: #bbd0d6;
+  --color-stone-700: #d3e1e5;
+  --color-stone-800: #e4eef0;
+  --color-stone-900: #f3f8f9;
+  --color-stone-950: #fbfdfd;
+
+  --color-orange-50: rgb(255 176 32 / 0.08);
+  --color-orange-100: rgb(255 184 64 / 0.16);
+  --color-orange-200: rgb(255 184 64 / 0.28);
+  --color-orange-300: rgb(255 184 64 / 0.5);
+  --color-orange-400: #ff9f1c;
+  --color-orange-500: #ffb020;
+  --color-orange-600: #ffb938;
+  --color-orange-700: #ffc658;
+  --color-orange-800: #ffd37d;
+  --color-orange-900: #ffe3ad;
+
+  --color-amber-50: rgb(255 210 31 / 0.07);
+  --color-amber-100: rgb(255 210 31 / 0.14);
+  --color-amber-200: rgb(255 210 31 / 0.26);
+  --color-amber-300: rgb(255 210 31 / 0.5);
+  --color-amber-400: #ffd21f;
+  --color-amber-500: #ffd21f;
+  --color-amber-600: #ffd84a;
+  --color-amber-700: #ffe07a;
+  --color-amber-800: #ffe79c;
+  --color-amber-900: #fff0c4;
+
+  --color-emerald-50: rgb(61 220 151 / 0.1);
+  --color-emerald-100: rgb(61 220 151 / 0.18);
+  --color-emerald-200: rgb(61 220 151 / 0.3);
+  --color-emerald-300: rgb(61 220 151 / 0.5);
+  --color-emerald-400: #3ddc97;
+  --color-emerald-500: #3ddc97;
+  --color-emerald-600: #4be3a3;
+  --color-emerald-700: #7beabb;
+  --color-emerald-800: #a9f2d3;
+  --color-emerald-900: #d3f9e8;
+
+  --color-red-50: rgb(255 92 92 / 0.1);
+  --color-red-100: rgb(255 92 92 / 0.18);
+  --color-red-200: rgb(255 92 92 / 0.32);
+  --color-red-300: rgb(255 92 92 / 0.55);
+  --color-red-400: #ff7a7a;
+  --color-red-500: #ff6b6b;
+  --color-red-600: #ff7d7d;
+  --color-red-700: #ff9c9c;
+  --color-red-800: #ffb9b9;
+  --color-red-900: #ffd9d9;
+}
+
+:root {
+  --sun: linear-gradient(100deg, #ffd21f, #ffa51f 60%, #ff7a1f);
+  --edge: rgb(148 200 214 / 0.16);
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--color-ink);
+  overflow-x: hidden;
 }
 
 body {
-  background-color: var(--color-white);
   color: var(--color-stone-900);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
-/*
- * Тёмная тема — отдельная палитра, а не инверсия светлой.
- * Глубокие тёплые оттенки вместо чистого чёрного, насыщенность в диапазоне
- * 200–500 тонов, чтобы интерьер не утомлял глаза при длительном использовании.
- */
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  --color-cream: #1c1610;
-  --color-sand: #2a2118;
-  --color-espresso: #1c1610;
-  --color-espresso-soft: #2a2118;
-
-  /* Ховер CTA в тёмной теме тоже темнее базы, иначе белый текст теряет контраст */
-  --color-brand-hover: #a8370a;
-
-  /* Фон и поверхности — тёплый тёмный, не чистый чёрный */
-  --color-white: #1c1610;
-  --color-stone-50: #2a2118;
-  --color-stone-100: #382c22;
-  --color-stone-200: #4a3c2f;
-  --color-stone-300: #6b5947;
-  --color-stone-400: #9c846c;
-  --color-stone-500: #b9a892;
-  --color-stone-600: #d2c4b6;
-  --color-stone-700: #e8ddd2;
-  --color-stone-800: #f0e8dc;
-  --color-stone-900: #f8f4ee;
-  --color-stone-950: #fdfaf6;
-
-  /* Оранжевая палитра для тёмной темы — приглушённая, насыщенность 200-500 */
-  --color-orange-50: #3a2418;
-  --color-orange-100: #523322;
-  --color-orange-200: #734e38;
-  --color-orange-300: #9c6e50;
-  --color-orange-400: #c28c70;
-  --color-orange-500: #c2410c;
-  --color-orange-600: #d99a6b;
-  --color-orange-700: #e8b890;
-  --color-orange-800: #f3d3b3;
-  --color-orange-900: #fae6cf;
-  --color-orange-950: #fff4e6;
-
-  /* Amber для тёмной темы */
-  --color-amber-50: #3d2a14;
-  --color-amber-100: #5a3d1e;
-  --color-amber-200: #825a2e;
-  --color-amber-300: #b37d42;
-  --color-amber-400: #d99e5c;
-  --color-amber-500: #d3a25c;
-  --color-amber-600: #e3b775;
-  --color-amber-700: #eecb9a;
-  --color-amber-800: #f6ddba;
-  --color-amber-900: #fbebd2;
-
-  /* Красный для тёмной темы — деструктивные действия */
-  --color-red-50: #3d2122;
-  --color-red-100: #5a2e2f;
-  --color-red-200: #824546;
-  --color-red-300: #b35e5f;
-  --color-red-400: #d97c7c;
-  --color-red-500: #c62d31;
-  --color-red-600: #e07b7f;
-  --color-red-700: #f2abae;
-  --color-red-800: #f8cbcd;
-  --color-red-900: #fde7e8;
-
-  /* Зелёный для тёмной темы — успешные действия */
-  --color-emerald-50: #1e3328;
-  --color-emerald-100: #2d4a38;
-  --color-emerald-200: #42664f;
-  --color-emerald-300: #5e866d;
-  --color-emerald-400: #7da38a;
-  --color-emerald-500: #59b98f;
-  --color-emerald-600: #7ccfa8;
-  --color-emerald-700: #a3ddc0;
-  --color-emerald-800: #c8ecd8;
-  --color-emerald-900: #e6f7ee;
-
-  /* Синий для тёмной темы — серьёзные действия */
-  --color-sky-50: #1e2d3d;
-  --color-sky-100: #2d435a;
-  --color-sky-200: #42617f;
-  --color-sky-300: #5e84a9;
-  --color-sky-400: #7da6c8;
-  --color-sky-500: #74a9c8;
-  --color-sky-600: #96c2dc;
-  --color-sky-700: #b9d8e9;
-  --color-sky-800: #d8ebf5;
+/* Фон страницы: два мягких свечения и редкая сетка, которая гаснет книзу. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(60rem 36rem at 88% -12%, rgb(255 150 30 / 0.15), transparent 65%),
+    radial-gradient(54rem 40rem at -8% 38%, rgb(28 132 158 / 0.2), transparent 65%);
+}
+body::after {
+  background-image:
+    linear-gradient(rgb(148 200 214 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 200 214 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(#000, transparent 75%);
 }
 
-/*
- * Белый остаётся белым только там, где это реально белый цвет / обводка.
- */
-[data-theme="dark"] .text-white { color: #f8f4ee; }
-[data-theme="dark"] .border-white { border-color: rgba(248, 244, 238, 0.24); }
-[data-theme="dark"] .ring-white { --tw-ring-color: rgba(248, 244, 238, 0.24); }
-[data-theme="dark"] .bg-white\/5 { background-color: rgba(248, 244, 238, 0.05); }
-[data-theme="dark"] .bg-white\/10 { background-color: rgba(248, 244, 238, 0.1); }
-[data-theme="dark"] .bg-white\/15 { background-color: rgba(248, 244, 238, 0.15); }
-[data-theme="dark"] .bg-white\/20 { background-color: rgba(248, 244, 238, 0.2); }
-[data-theme="dark"] .bg-white\/40 { background-color: rgba(248, 244, 238, 0.4); }
+@layer components {
+  /* Стеклянная карточка. Блюра нет намеренно: фон под ней и так гладкий. */
+  .panel {
+    border: 1px solid var(--edge);
+    border-radius: 1rem;
+    background: linear-gradient(155deg, rgb(24 60 73 / 0.62), rgb(8 30 39 / 0.62));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
 
-/*
- * Блоки с собственным тёмным фоном (футер, сервер, финальный CTA):
- * текст и обводки должны оставаться светлыми и в тёмной теме.
- */
-[data-theme="dark"] .on-dark {
-  --color-stone-300: #b9a892;
-  --color-stone-400: #d2c4b6;
-  --color-stone-500: #e8ddd2;
-  --color-stone-600: #f0e8dc;
-  --color-orange-100: #f3d3b3;
-  --color-orange-200: #fae6cf;
-  --color-orange-300: #fff4e6;
-  --color-amber-50: #f8f4ee;
-  --color-amber-100: #fdfaf6;
-  --color-amber-200: #fbf6ee;
-  --color-amber-300: #f6ede1;
-  --color-amber-400: #f1e0c5;
+  /* Полупрозрачная полоса во всю ширину. */
+  .band {
+    border-block: 1px solid var(--edge);
+    background: rgb(2 14 19 / 0.55);
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      filter 0.2s ease;
+  }
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-danger:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn-primary {
+    background: var(--sun);
+    color: var(--color-ink);
+    box-shadow: 0 0 22px -8px rgb(255 165 31 / 0.7);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.07);
+    box-shadow: 0 0 32px -4px rgb(255 165 31 / 0.75);
+  }
+  .btn-secondary {
+    border: 1px solid var(--color-stone-200);
+    background: rgb(20 52 63 / 0.45);
+    color: var(--color-stone-800);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-orange-300);
+    box-shadow: 0 0 20px -8px rgb(255 165 31 / 0.6);
+  }
+  .btn-danger {
+    border: 1px solid var(--color-red-300);
+    background: var(--color-red-50);
+    color: var(--color-red-700);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-red-100);
+  }
+
+  .text-sun {
+    background: var(--sun);
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 22px rgb(255 150 30 / 0.35));
+  }
+
+  /* Неоновые скобки по углам — мотив рамки из логотипа. */
+  .neon-frame {
+    position: relative;
+    --arm: 3.25rem;
+  }
+  .neon-frame::before,
+  .neon-frame::after {
+    content: "";
+    position: absolute;
+    width: var(--arm);
+    height: var(--arm);
+    border: 2px solid var(--color-amber-400);
+    filter: drop-shadow(0 0 7px rgb(255 190 30 / 0.85));
+    pointer-events: none;
+  }
+  .neon-frame::before {
+    top: -0.8rem;
+    right: -0.8rem;
+    border-bottom: 0;
+    border-left: 0;
+  }
+  .neon-frame::after {
+    bottom: -0.8rem;
+    left: -0.8rem;
+    border-top: 0;
+    border-right: 0;
+  }
+
+  /* Горизонт под последним призывом: солнце логотипа, уходящее за край. */
+  .horizon {
+    background:
+      repeating-linear-gradient(0deg, var(--color-ink) 0 3px, transparent 3px 15px),
+      radial-gradient(38rem 17rem at 50% 118%, #ffc21f, #ff7a1f 58%, transparent 60%);
+    mask-image: linear-gradient(transparent 35%, #000);
+    opacity: 0.5;
+  }
+
+  /* Табло счётчика просмотров */
+  .counter-digit {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 2.3rem;
+    border: 1px solid var(--color-amber-200);
+    border-radius: 0.4rem;
+    background: linear-gradient(#0a2630 49%, #04161d 50%, #082029 51%);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--color-amber-400);
+    text-shadow: 0 0 10px rgb(255 190 30 / 0.8);
+  }
+  .counter-digit.is-idle {
+    border-color: var(--edge);
+    color: var(--color-stone-300);
+    text-shadow: none;
+  }
+
+  .skeleton {
+    border-radius: 0.5rem;
+    background: linear-gradient(100deg, #0d2832 20%, #17404d 40%, #0d2832 60%);
+    background-size: 200% 100%;
+    animation: dw-shimmer 1.4s ease-in-out infinite;
+  }
 }
 
-/*
- * Блоки с собственным светлым фоном в тёмной теме: полностью возвращаем
- * светлую палитру, иначе тёмный текст становится нечитаемым.
- */
-[data-theme="dark"] .on-light {
-  color-scheme: light;
-  --color-white: #fffaf2;
-  --color-stone-50: #fafaf9;
-  --color-stone-100: #f5f5f4;
-  --color-stone-200: #e7e5e4;
-  --color-stone-300: #d6d3d1;
-  --color-stone-400: #a8a29e;
-  --color-stone-500: #78716c;
-  --color-stone-600: #57534e;
-  --color-stone-700: #44403c;
-  --color-stone-800: #292524;
-  --color-stone-900: #1c1917;
-  --color-stone-950: #0c0a09;
-  --color-orange-50: #fff7ed;
-  --color-orange-100: #ffedd5;
-  --color-orange-200: #fed7aa;
-  --color-orange-300: #fdba74;
-  --color-orange-400: #fb923c;
-  --color-orange-500: #c2410c;
-  --color-orange-600: #ea580c;
-  --color-orange-700: #9a3412;
-  --color-orange-800: #7c2d12;
-  --color-orange-900: #431407;
-  --color-amber-50: #fffbeb;
-  --color-amber-100: #fef3c7;
-  --color-amber-200: #fde68a;
-  --color-amber-300: #fcd34d;
-  --color-amber-400: #fbbf24;
-  --color-amber-500: #d97706;
-  --color-amber-600: #b45309;
-  --color-amber-700: #92400e;
-  --color-amber-800: #78350f;
-  --color-amber-900: #451a03;
-  --color-red-50: #fef2f2;
-  --color-red-100: #fee2e2;
-  --color-red-200: #fecaca;
-  --color-red-300: #fca5a5;
-  --color-red-400: #f87171;
-  --color-red-500: #ef4444;
-  --color-red-600: #dc2626;
-  --color-red-700: #b91c1c;
-  --color-red-800: #991b1b;
-  --color-red-900: #7f1d1d;
-  --color-emerald-50: #ecfdf5;
-  --color-emerald-100: #d1fae5;
-  --color-emerald-200: #a7f3d0;
-  --color-emerald-300: #6ee7b7;
-  --color-emerald-400: #34d399;
-  --color-emerald-500: #10b981;
-  --color-emerald-600: #059669;
-  --color-emerald-700: #047857;
-  --color-emerald-800: #065f46;
-  --color-emerald-900: #064e3b;
+@keyframes dw-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
-/* Точки как фоновый паттерн для hero — создают глубину без картинок */
-.dot-grid {
-  background-image: radial-gradient(circle, rgba(249, 115, 22, 0.22) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
-}
-
-.dot-grid-dark {
-  background-image: radial-gradient(circle, rgba(251, 191, 36, 0.14) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
-}
-
-/* Фокус для клавиатурной навигации: чёткое кольцо */
+/* Фокус для клавиатуры */
 .focus-ring {
   outline: none;
 }
 .focus-ring:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-amber-400);
   outline-offset: 2px;
-  border-radius: 0.5rem;
 }
 
-/* Скелетон-шиммер для состояний загрузки */
-@keyframes dw-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.skeleton {
-  background: linear-gradient(100deg, #f5ede3 20%, #fdf6ec 40%, #f5ede3 60%);
-  background-size: 200% 100%;
-  animation: dw-shimmer 1.4s ease-in-out infinite;
-  border-radius: 0.5rem;
-}
-[data-theme="dark"] .skeleton {
-  background: linear-gradient(100deg, #2a2118 20%, #382c22 40%, #2a2118 60%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .skeleton { animation: none; }
-}
-
-/* Кастомный скроллбар — без фона, тонкий ползунок с плавной анимацией */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(156, 132, 108, 0.4);
-  border-radius: 4px;
-  transition: background 0.2s ease, width 0.2s ease;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 132, 108, 0.7);
-  width: 10px;
-}
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: rgba(156, 132, 108, 0.5);
-}
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 132, 108, 0.8);
-}
+::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: rgb(134 165 175 / 0.4);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 176 32 / 0.7);
+}
 
-/* Кастомное выделение текста — тёплый оранжевый */
 ::selection {
-  background: rgba(194, 65, 12, 0.3);
-  color: inherit;
+  background: rgb(255 176 32 / 0.35);
 }
 
-/* Плавная прокрутка с инерцией */
-html {
-  scroll-behavior: smooth;
-  overflow-x: hidden;
-}
-
-/*
- * Lenis (инерционная прокрутка). Библиотека вешает класс .lenis на <html>;
- * собственный smooth-scroll браузера нужно отключить, иначе они конфликтуют.
- */
+/* Lenis: собственный smooth-scroll браузера с ним конфликтует. */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -301,39 +297,37 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
 
-/*
- * Шапка: прячется при прокрутке вниз и возвращается при прокрутке вверх
- * (класс ставит SiteBehavior). Закрепление остаётся sticky — сдвигаем только
- * по Y, чтобы не ломать поток документа.
- */
+/* Шапка: стекло с тонкой неоновой линией; прячется при прокрутке вниз. */
 [data-site-header] {
-  transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.25s ease,
-    box-shadow 0.25s ease;
-  will-change: transform;
+  background: rgb(4 22 29 / 0.72);
+  backdrop-filter: blur(16px) saturate(1.3);
+  border-bottom: 1px solid var(--edge);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
-[data-site-header][data-scrolled="true"] {
-  box-shadow: 0 10px 30px -22px rgba(36, 26, 17, 0.55);
+[data-site-header]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffb020 50%, transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+[data-site-header][data-scrolled="true"]::after {
+  opacity: 0.7;
 }
 [data-site-header].is-hidden {
   transform: translateY(-100%);
 }
 
-/*
- * Мягкое появление блоков. Скрываем .reveal только после того, как JS
- * выставил data-reveal-ready: без JavaScript контент виден сразу.
- */
+/* Появление блоков: без JavaScript контент виден сразу. */
 [data-reveal-ready="true"] .reveal {
   opacity: 0;
   transform: translateY(14px);
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 [data-reveal-ready="true"] .reveal.is-visible {
   opacity: 1;
@@ -341,20 +335,16 @@ html.lenis body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .skeleton { animation: none; }
-
-  [data-site-header] {
+  .skeleton {
+    animation: none;
+  }
+  [data-site-header],
+  [data-reveal-ready="true"] .reveal {
     transition: none;
   }
-  [data-site-header].is-hidden {
-    transform: none;
-  }
-
-  [data-reveal-ready="true"] .reveal,
-  [data-reveal-ready="true"] .reveal.is-visible {
+  [data-site-header].is-hidden,
+  [data-reveal-ready="true"] .reveal {
     opacity: 1;
     transform: none;
-    transition: none;
   }
 }

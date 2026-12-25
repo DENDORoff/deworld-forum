@@ -47,7 +47,7 @@ export function NotificationBellClient({
       >
         <Bell size={20} aria-hidden />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-ink ring-2 ring-ink">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -64,7 +64,7 @@ export function NotificationBellClient({
           <div
             role="dialog"
             aria-label="Уведомления"
-            className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-xl shadow-orange-900/10"
+            className="panel absolute right-0 z-50 mt-2 w-80 overflow-hidden shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-stone-100 px-4 py-2.5">
               <p className="text-sm font-semibold text-stone-900">Уведомления</p>

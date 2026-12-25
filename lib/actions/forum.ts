@@ -6,9 +6,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 
 import { auth } from "@/auth";
+import { clientIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { isPremiumActive } from "@/lib/utils";
@@ -32,11 +32,6 @@ async function requireSessionUser() {
     redirect("/signin?callbackUrl=/forum");
   }
   return { id: userId, role: session.user.role };
-}
-
-async function clientIp(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
 }
 
 async function writeAudit(
@@ -78,7 +73,7 @@ export async function createTopicAction(
   }
 
   const ip = await clientIp();
-  const rl = rateLimit(`topic:${ip ?? user.id}`, 5, 60 * 60 * 1000);
+  const rl = await rateLimit(`topic:${ip ?? user.id}`, 5, 60 * 60 * 1000);
   if (!rl.success) {
     return { ok: false, error: "Слишком частые публикации. Попробуйте позже." };
   }
@@ -99,7 +94,7 @@ export async function createTopicAction(
 
   // Неподтверждённый email: одна тема в сутки.
   if (!dbUser?.emailVerified) {
-    const daily = rateLimit(`topic-unverified:${user.id}`, 1, 24 * 60 * 60 * 1000);
+    const daily = await rateLimit(`topic-unverified:${user.id}`, 1, 24 * 60 * 60 * 1000);
     if (!daily.success) {
       return {
         ok: false,
@@ -170,7 +165,7 @@ export async function createPostAction(
   }
 
   const ip = await clientIp();
-  const rl = rateLimit(`post:${ip ?? user.id}`, 30, 60 * 1000);
+  const rl = await rateLimit(`post:${ip ?? user.id}`, 30, 60 * 1000);
   if (!rl.success) {
     return { ok: false, error: "Вы отвечаете слишком часто. Подождите минуту." };
   }
@@ -193,7 +188,7 @@ export async function createPostAction(
 
   // Неподтверждённый email: не больше трёх ответов в сутки.
   if (!dbUser?.emailVerified) {
-    const daily = rateLimit(`post-unverified:${user.id}`, 3, 24 * 60 * 60 * 1000);
+    const daily = await rateLimit(`post-unverified:${user.id}`, 3, 24 * 60 * 60 * 1000);
     if (!daily.success) {
       return {
         ok: false,

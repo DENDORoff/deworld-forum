@@ -70,7 +70,7 @@ async function AdminDashboard() {
           <Link
             key={stat.label}
             href={stat.href}
-            className="focus-ring group rounded-2xl border border-stone-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+            className="panel focus-ring group p-4 transition-shadow hover:shadow-md"
           >
             <stat.icon size={18} className="text-orange-500" aria-hidden />
             <dd className="mt-2 font-display text-2xl text-stone-900">{stat.value}</dd>
@@ -93,7 +93,7 @@ async function AdminDashboard() {
               Все логи <ArrowRight size={12} />
             </Link>
           </div>
-          <ul className="mt-3 divide-y divide-stone-100 rounded-2xl border border-stone-100 bg-white shadow-sm">
+          <ul className="panel mt-3 divide-y divide-stone-100">
             {recentLogs.length === 0 && (
               <li className="px-5 py-6 text-center text-sm text-stone-500">
                 Действий пока не зафиксировано.

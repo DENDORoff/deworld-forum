@@ -35,7 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div className="grid gap-6 lg:grid-cols-12">
         <aside className="min-w-0 lg:col-span-3 xl:col-span-2">
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:sticky lg:top-20">
+          <div className="panel p-4 lg:sticky lg:top-20">
             <Link
               href="/"
               className="focus-ring flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-orange-800"
@@ -52,9 +52,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <li key={item.href} className="shrink-0">
                     <Link
                       href={item.href}
-                      className="focus-ring flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-stone-600 transition-colors hover:bg-orange-50 hover:text-orange-900"
+                      className="focus-ring flex items-center gap-2 whitespace-nowrap rounded-xl px-2 py-2.5 text-sm font-medium text-stone-600 transition-colors hover:bg-orange-50 hover:text-orange-900"
                     >
-                      <item.icon size={16} aria-hidden />
+                      <item.icon size={16} className="shrink-0" aria-hidden />
                       {item.label}
                     </Link>
                   </li>

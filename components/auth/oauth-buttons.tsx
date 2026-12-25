@@ -7,10 +7,12 @@ import {
   GitHubIcon,
   GoogleIcon,
   TelegramIcon,
+  YandexIcon,
 } from "@/components/auth/provider-icons";
 
 const ICONS: Record<OAuthProviderId, ComponentType<{ size?: number }>> = {
   google: GoogleIcon,
+  yandex: YandexIcon,
   github: GitHubIcon,
   discord: DiscordIcon,
   telegram: TelegramIcon,
@@ -38,17 +40,12 @@ export function OAuthButtons({
       <ul className="mt-4 grid grid-cols-2 gap-2">
         {providers.map((provider) => {
           const Icon = ICONS[provider.id];
-          const highlight = provider.id === "discord";
           return (
             <li key={provider.id}>
               <form action={oauthSignInAction.bind(null, provider.id, callbackUrl)}>
                 <button
                   type="submit"
-                  className={`focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-colors ${
-                    highlight
-                      ? "border-[#5865F2]/50 bg-[#5865F2]/15 text-[#c9cdfb] hover:bg-[#5865F2]/25"
-                      : "border-stone-200 bg-white text-stone-800 hover:border-orange-300 hover:text-orange-900"
-                  }`}
+                  className="btn-secondary focus-ring h-12 w-full px-4 text-sm"
                 >
                   <Icon size={18} />
                   {provider.label}
@@ -58,11 +55,6 @@ export function OAuthButtons({
           );
         })}
       </ul>
-      {providers.some((provider) => provider.id === "discord") && (
-        <p className="mt-2 text-center text-xs text-stone-500">
-          Discord-вход также синхронизирует ваш аккаунт с сервером сообщества.
-        </p>
-      )}
     </div>
   );
 }

@@ -43,7 +43,7 @@ export default function ForumPage() {
   return (
     <>
       {/* ── Шапка раздела + поиск ─────────────────────────────────── */}
-      <section className="border-b border-orange-100 bg-orange-50/50">
+      <section className="border-b border-stone-200">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-600">
             Форум
@@ -75,7 +75,7 @@ export default function ForumPage() {
             <button
               type="submit"
               aria-label="Найти"
-              className="focus-ring h-12 rounded-r-xl border border-orange-500 bg-orange-500 px-5 text-white transition-colors hover:bg-brand-hover"
+              className="btn-primary focus-ring h-12 px-5 rounded-l-none"
             >
               <Search size={20} aria-hidden />
             </button>
@@ -231,7 +231,7 @@ async function LatestTopicsSidebar() {
   return (
     <div className="space-y-6">
       <SiteStatsPanel initial={stats} tone="light" compact headingLevel="h2" />
-      <div className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+      <div className="panel p-5">
         <h2 className="flex items-center gap-2 font-semibold text-stone-900">
           <BookOpenCheck size={18} className="text-orange-500" aria-hidden />
           Последние темы

@@ -7,6 +7,14 @@ generator client {
   output   = "../generated/prisma"
 }
 
+/// Второй клиент для Cloudflare Workers: там запрещена компиляция WASM на лету,
+/// поэтому нужен свой runtime. Подмена импорта — в next.config.ts.
+generator clientWorker {
+  provider = "prisma-client"
+  output   = "../generated/prisma-worker"
+  runtime  = "cloudflare"
+}
+
 datasource db {
   provider = "postgresql"
 }
@@ -537,4 +545,35 @@ model AuditLog {
 
   @@index([createdAt(sort: Desc)])
   @@index([action, createdAt(sort: Desc)])
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Просмотры и лимиты запросов
+// ──────────────────────────────────────────────────────────────────────────
+
+/// Последний засчитанный просмотр. Не даёт накручивать счётчики обновлением
+/// страницы. viewerKey — id пользователя или хэш, IP в открытом виде не храним.
+model ViewHit {
+  /// "topic:<id>" или "page:<путь>"
+  scope     String
+  viewerKey String
+  viewedAt  DateTime @default(now())
+
+  @@id([scope, viewerKey])
+  @@index([viewedAt])
+}
+
+/// Накопительные счётчики сайта (site_views)
+model SiteCounter {
+  key   String @id
+  value BigInt @default(0)
+}
+
+/// Общие для всех инстансов лимиты запросов (фиксированное окно)
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+
+  @@index([resetAt])
 }

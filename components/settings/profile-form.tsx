@@ -64,7 +64,7 @@ export function ProfileForm({
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+        className="btn-primary focus-ring px-5 py-2.5 text-sm"
       >
         {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         Сохранить
@@ -105,7 +105,7 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-900 disabled:opacity-60"
+        className="btn-secondary focus-ring px-5 py-2.5 text-sm"
       >
         {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         Обновить логин
@@ -166,7 +166,7 @@ export function PasswordForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-900 disabled:opacity-60"
+        className="btn-secondary focus-ring px-5 py-2.5 text-sm"
       >
         {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         Изменить пароль

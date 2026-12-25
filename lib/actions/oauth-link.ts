@@ -1,6 +1,6 @@
 /**
  * Серверные действия привязки/отвязки внешних аккаунтов (Google, GitHub,
- * Discord, VK) к уже авторизованному пользователю форума.
+ * Discord, Яндекс, Telegram) к уже авторизованному пользователю форума.
  *
  * Привязка идёт через стандартный OAuth-флоу Auth.js: server action проверяет
  * сессию, выставляет подписанное httpOnly-намерение и вызывает signIn().
@@ -10,7 +10,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import {
@@ -22,6 +21,7 @@ import {
   writeOAuthLinkIntent,
   type OAuthProviderId,
 } from "@/auth";
+import { clientIp as ipAddress } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -30,11 +30,6 @@ export type OAuthLinkState = {
   status: "idle" | "error";
   message?: string;
 };
-
-async function ipAddress(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
-}
 
 function providerEnabled(provider: string): provider is OAuthProviderId {
   return (
@@ -75,7 +70,7 @@ export async function linkOAuthAction(provider: string): Promise<void> {
     redirect("/settings#oauth");
   }
 
-  const limit = rateLimit(`oauth-link:${session.user.id}`, 10, 15 * 60 * 1000);
+  const limit = await rateLimit(`oauth-link:${session.user.id}`, 10, 15 * 60 * 1000);
   if (!limit.success) {
     await setOAuthNotice("unavailable");
     redirect("/settings#oauth");
@@ -84,7 +79,9 @@ export async function linkOAuthAction(provider: string): Promise<void> {
   await writeOAuthLinkIntent(session.user.id, provider);
   // В NextAuth v5 используется redirectTo (callbackUrl объявлен deprecated).
   // OAuth state формируется библиотекой — подписанное намерение живёт в cookie.
-  await signIn(provider, { redirectTo: "/settings?linked=1" });
+  // Telegram работает через свой виджет, а не через OAuth-редирект.
+  if (provider === "telegram") redirect("/signin/telegram");
+  await signIn(provider, { redirectTo: "/settings#oauth" });
 }
 
 /**
@@ -104,7 +101,7 @@ export async function unlinkOAuthAction(provider: string): Promise<void> {
     return;
   }
 
-  const limit = rateLimit(`oauth-unlink:${session.user.id}`, 10, 15 * 60 * 1000);
+  const limit = await rateLimit(`oauth-unlink:${session.user.id}`, 10, 15 * 60 * 1000);
   if (!limit.success) {
     await setOAuthNotice("unavailable");
     revalidatePath("/settings");

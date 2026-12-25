@@ -63,7 +63,7 @@ export function MinecraftSection({
             <button
               type="submit"
               disabled={isAvatarPending}
-              className="on-light focus-ring inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-amber-300 transition-colors hover:bg-stone-800 disabled:opacity-60"
+              className="btn-primary focus-ring px-5 py-2.5 text-sm"
             >
               {isAvatarPending ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -76,7 +76,7 @@ export function MinecraftSection({
           <form action={unlinkMinecraftAction}>
             <button
               type="submit"
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-red-300 hover:text-red-700"
+              className="btn-secondary focus-ring px-5 py-2.5 text-sm"
             >
               <Link2Off size={16} aria-hidden />
               Отвязать ник
@@ -128,7 +128,7 @@ export function MinecraftSection({
       <button
         type="submit"
         disabled={isLinkPending}
-        className="on-light focus-ring inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-amber-300 transition-colors hover:bg-stone-800 disabled:opacity-60"
+        className="btn-primary focus-ring px-5 py-2.5 text-sm"
       >
         {isLinkPending ? <Loader2 size={16} className="animate-spin" /> : <Link2 size={16} />}
         Привязать аккаунт

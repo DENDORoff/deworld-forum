@@ -83,7 +83,7 @@ export function UserAvatar({
         onError={() =>
           setFailed((prev) => ({ ...prev, [identity]: (prev[identity] ?? 0) + 1 }))
         }
-        className={cn("rounded-xl object-cover ring-1 ring-orange-100", className)}
+        className={cn("rounded-xl object-cover ring-1 ring-stone-200", className)}
       />
     );
   }
@@ -93,7 +93,7 @@ export function UserAvatar({
       aria-hidden
       style={{ width: size, height: size, fontSize: Math.max(11, size / 2.6) }}
       className={cn(
-        "inline-flex items-center justify-center rounded-xl bg-orange-500 font-bold text-white ring-1 ring-orange-300",
+        "inline-flex items-center justify-center rounded-xl bg-stone-100 font-bold text-orange-500 ring-1 ring-stone-200",
         className,
       )}
     >

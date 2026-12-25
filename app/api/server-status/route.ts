@@ -23,10 +23,12 @@ export async function GET() {
     return NextResponse.json(cached.value, { headers: HEADERS });
   }
 
-  const status = await pingMinecraftServer(MINECRAFT_HOST, MINECRAFT_PORT, {
+  const ping = await pingMinecraftServer(MINECRAFT_HOST, MINECRAFT_PORT, {
     timeoutMs: 2500,
     attempts: 2,
   });
+  // Иконка весит ~12 КБ и на странице не показывается.
+  const status = { ...ping, favicon: null };
   cached = { key, value: status, expires: now + TTL_MS };
 
   return NextResponse.json(status, { headers: HEADERS });

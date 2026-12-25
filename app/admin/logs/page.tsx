@@ -50,7 +50,7 @@ async function AdminLogsContent({
         Все важные операции: создание тем, модерация, изменения настроек и ролей. Всего записей: {total}.
       </p>
 
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-stone-100 bg-white shadow-sm">
+      <div className="panel mt-6 overflow-x-auto">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-stone-100 bg-stone-50/60 text-xs uppercase tracking-wide text-stone-500">
             <tr>

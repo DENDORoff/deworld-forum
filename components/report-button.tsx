@@ -51,7 +51,7 @@ export function ReportButton({
             type="button"
             aria-label="Закрыть"
             onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-stone-950/50 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-ink/70 backdrop-blur-sm"
           />
           <form
             action={formAction}
@@ -103,7 +103,7 @@ export function ReportButton({
               <button
                 type="submit"
                 disabled={isPending}
-                className="focus-ring rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+                className="btn-primary focus-ring px-4 py-2.5 text-sm"
               >
                 {isPending ? "Отправляем…" : "Отправить"}
               </button>

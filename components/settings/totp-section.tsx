@@ -144,7 +144,7 @@ export function TotpSection({
           <button
             type="submit"
             disabled={isConfirming}
-            className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+            className="btn-primary focus-ring px-5 py-2.5 text-sm"
           >
             {isConfirming ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
             Подтвердить и включить
@@ -165,7 +165,7 @@ export function TotpSection({
           type="submit"
           onClick={() => setIsGenerating(true)}
           disabled={isGenerating}
-          className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+          className="btn-primary focus-ring px-5 py-2.5 text-sm"
         >
           {isGenerating ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />}
           Подключить 2FA

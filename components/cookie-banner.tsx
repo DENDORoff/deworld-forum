@@ -72,7 +72,7 @@ export function CookieBanner() {
       aria-label="Согласие на использование файлов Cookie"
       className="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4"
     >
-      <div className="mx-auto max-w-4xl rounded-2xl border border-orange-200/80 bg-white/97 p-4 shadow-2xl shadow-orange-900/10 backdrop-blur">
+      <div className="mx-auto max-w-4xl rounded-2xl border border-stone-200 bg-ink/90 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl">
         {!settingsOpen ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
@@ -92,21 +92,21 @@ export function CookieBanner() {
               <button
                 type="button"
                 onClick={() => save({ analytics: false, marketing: false })}
-                className="focus-ring rounded-xl border border-stone-200 px-3.5 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50"
+                className="btn-secondary focus-ring px-3.5 py-2 text-sm"
               >
                 Только необходимые
               </button>
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="focus-ring rounded-xl border border-stone-200 px-3.5 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50"
+                className="btn-secondary focus-ring px-3.5 py-2 text-sm"
               >
                 Настроить
               </button>
               <button
                 type="button"
                 onClick={() => save({ analytics: true, marketing: true })}
-                className="focus-ring rounded-xl bg-orange-500 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+                className="btn-primary focus-ring px-3.5 py-2 text-sm"
               >
                 Принять все
               </button>
@@ -158,14 +158,14 @@ export function CookieBanner() {
               <button
                 type="button"
                 onClick={() => save({ analytics: false, marketing: false })}
-                className="focus-ring rounded-xl border border-stone-200 px-3.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                className="btn-secondary focus-ring px-3.5 py-2 text-sm"
               >
                 Только необходимые
               </button>
               <button
                 type="button"
                 onClick={() => save({ analytics, marketing })}
-                className="focus-ring rounded-xl bg-orange-500 px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-hover"
+                className="btn-primary focus-ring px-3.5 py-2 text-sm"
               >
                 Сохранить выбор
               </button>
@@ -198,7 +198,7 @@ function Toggle({
       }`}
     >
       <span
-        className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
+        className={`absolute top-1 h-5 w-5 rounded-full bg-ink transition-all ${
           checked ? "left-6" : "left-1"
         }`}
       />

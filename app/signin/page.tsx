@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 
 import { getServerSession } from "@/lib/server-auth";
 import { limboAuthEnabled } from "@/lib/limboauth";
+import { safeCallbackUrl } from "@/lib/safe-callback";
 import { configuredOAuthProviders } from "@/auth";
-import { Logo } from "@/components/logo";
 import { SignInForm } from "@/components/auth/signin-form";
 import { MinecraftSignInForm } from "@/components/auth/minecraft-signin-form";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
@@ -19,15 +19,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-function safeCallback(raw: string | undefined): string {
-  if (raw && raw.startsWith("/") && !raw.startsWith("//")) return raw.slice(0, 256);
-  return "/forum";
+/** Тексты для кодов, с которыми Auth.js возвращает на страницу входа. */
+function signInError(code: string | undefined): string | null {
+  if (!code) return null;
+  if (code === "OAuthAccountNotLinked") {
+    return "Аккаунт с такой почтой уже есть. Войдите прежним способом и привяжите соцсеть в настройках.";
+  }
+  if (code === "AccessDenied") return "Вход отменён или этот аккаунт использовать нельзя.";
+  return "Не удалось войти через выбранный сервис. Попробуйте ещё раз или выберите другой способ.";
 }
 
 export default function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ callbackUrl?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; error?: string }>;
 }) {
   return (
     <Suspense fallback={<AuthSkeleton />}>
@@ -39,13 +44,14 @@ export default function SignInPage({
 async function SignInContent({
   searchParams,
 }: {
-  searchParams: Promise<{ callbackUrl?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; error?: string }>;
 }) {
   const session = await getServerSession();
-  const { callbackUrl: rawCallback } = await searchParams;
-  const callbackUrl = safeCallback(rawCallback);
+  const { callbackUrl: rawCallback, error } = await searchParams;
+  const callbackUrl = safeCallbackUrl(rawCallback);
+  const errorMessage = signInError(error);
 
-  if (session?.user) redirect(callbackUrl);
+  if (session?.user?.id) redirect(callbackUrl);
 
   const minecraftEnabled = limboAuthEnabled();
   const hasOAuth = configuredOAuthProviders().length > 0;
@@ -54,8 +60,7 @@ async function SignInContent({
     <section className="mx-auto grid max-w-6xl gap-0 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-16">
       {/* Левая колонка — контекст и доверие */}
       <div className="min-w-0 lg:col-span-5">
-        <Logo />
-        <h1 className="mt-6 font-display text-3xl leading-tight text-stone-900">
+        <h1 className="font-display text-3xl leading-tight text-stone-900">
           С возвращением в DEWORLD
         </h1>
         <p className="mt-3 max-w-md leading-relaxed text-stone-600">
@@ -67,9 +72,9 @@ async function SignInContent({
           .
         </p>
         <ul className="mt-6 space-y-2 text-sm text-stone-600">
-          <li>• Пароли храните только в виде хэша (bcrypt)</li>
-          <li>• Сессии — в httpOnly cookie, CSRF-защита встроена</li>
-          <li>• Подключайте 2FA в настройках профиля</li>
+          <li>• Пароли хранятся только в виде хэша</li>
+          <li>• Активные устройства видно в настройках, лишние можно отключить</li>
+          <li>• Двухэтапный вход и ключи доступа включаются в настройках</li>
         </ul>
         <p className="mt-8 text-sm text-stone-500">
           Нет аккаунта?{" "}
@@ -81,7 +86,15 @@ async function SignInContent({
 
       {/* Правая колонка — форма */}
       <div className="mt-8 min-w-0 lg:col-span-6 lg:col-start-7 lg:mt-0">
-        <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-lg shadow-orange-100/40 sm:p-8">
+        <div className="panel p-6 sm:p-8">
+          {errorMessage && (
+            <p
+              role="alert"
+              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            >
+              {errorMessage}
+            </p>
+          )}
           <div className="mb-6 space-y-3">
             <p className="text-sm font-semibold text-stone-800">
               Быстрый вход

@@ -20,7 +20,7 @@ export async function resendVerificationEmailAction(): Promise<ResendVerificatio
     return { status: "error", message: "Войдите в аккаунт, чтобы подтвердить email." };
   }
 
-  const rl = rateLimit(`verify-resend:${userId}`, 3, 15 * 60 * 1000);
+  const rl = await rateLimit(`verify-resend:${userId}`, 3, 15 * 60 * 1000);
   if (!rl.success) {
     return {
       status: "error",

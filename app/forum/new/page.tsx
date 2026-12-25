@@ -66,7 +66,7 @@ async function NewTopicContent({
         <h1 className="mt-4 font-display text-2xl text-stone-900 sm:text-3xl">
           Новая тема в «{category.name}»
         </h1>
-        <div className="mt-6 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+        <div className="panel mt-6 p-6">
           <NewTopicForm categoryId={category.id} premiumAllowed={premium} />
         </div>
       </section>

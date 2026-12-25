@@ -29,7 +29,7 @@ function ReportActions({ reportId }: { reportId: string }) {
         disabled={isPending}
         onClick={() => setStatus("IN_REVIEW")}
         title="Принять в работу"
-        className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 text-xs font-semibold text-sky-800 transition-colors hover:bg-sky-100 disabled:opacity-50"
+        className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-100 px-3 text-xs font-semibold text-stone-800 transition-colors hover:bg-stone-100 disabled:opacity-50"
       >
         <ShieldQuestion size={13} aria-hidden />
         В работу
@@ -67,7 +67,7 @@ export function ReportActionButtons({ reportId }: { reportId: string }) {
 
 const STATUS_STYLES: Record<string, string> = {
   OPEN: "bg-red-50 text-red-700 ring-red-200",
-  IN_REVIEW: "bg-sky-50 text-sky-800 ring-sky-200",
+  IN_REVIEW: "bg-stone-100 text-stone-800 ring-stone-200",
   RESOLVED: "bg-emerald-50 text-emerald-800 ring-emerald-200",
   REJECTED: "bg-stone-100 text-stone-500 ring-stone-200",
 };

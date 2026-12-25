@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function CookiesPage() {
   return (
-    <LegalPage title="Политика использования Cookie" updated="19 ноября 2026">
+    <LegalPage title="Политика использования Cookie" updated="25 декабря 2026">
       <LegalSection title="1. Что такое Cookie">
         <p>
           Cookie — небольшие текстовые файлы, которые сайт сохраняет в вашем браузере. Они нужны
@@ -64,7 +64,15 @@ export default function CookiesPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="3. Как управлять">
+      <LegalSection title="3. Счётчик просмотров">
+        <p>
+          Просмотры страниц считаются без Cookie. Чтобы обновление страницы не увеличивало счётчик,
+          мы до двух суток храним необратимый хэш от IP-адреса и типа браузера. Он меняется каждый
+          день, а сам IP-адрес в счётчик не записывается.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="4. Как управлять">
         <ul className="list-disc space-y-1.5 pl-6">
           <li>Нажмите «Настройки Cookie» в футере сайта — выбор можно изменить в любой момент.</li>
           <li>Полное отключение Cookie в браузере сделает вход на сайт невозможным (нужна сессия).</li>
@@ -72,11 +80,11 @@ export default function CookiesPage() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="4. Третьи стороны">
+      <LegalSection title="5. Третьи стороны">
         <p>
-          Видео загружаются только через youtube-nocookie.com (без трекинга до нажатия «Play»).
-          Виджет Discord показывает данные только при включённом вами согласии на маркетинговые
-          Cookie. Других сторонних трекеров на сайте нет.
+          Видео YouTube и виджет Discord загружаются только после вашего нажатия. Кнопка входа
+          через Telegram загружается на отдельной странице, если вы выбрали этот способ. Других
+          сторонних трекеров на сайте нет.
         </p>
       </LegalSection>
     </LegalPage>

@@ -5,10 +5,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 
 import { getServerSession } from "@/lib/server-auth";
 import { auth } from "@/auth";
+import { clientIp as ipAddress } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { reportCreateSchema } from "@/lib/validations";
@@ -17,11 +17,6 @@ import { logBotEvent } from "@/lib/bot-logger";
 export interface ReportFormState {
   status: "idle" | "error" | "success";
   message?: string;
-}
-
-async function ipAddress(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
 }
 
 export async function createReportAction(
@@ -34,7 +29,7 @@ export async function createReportAction(
   }
 
   const ip = await ipAddress();
-  const rl = rateLimit(`report:${ip ?? session.user.id}`, 10, 60 * 60 * 1000);
+  const rl = await rateLimit(`report:${ip ?? session.user.id}`, 10, 60 * 60 * 1000);
   if (!rl.success) {
     return { status: "error", message: "Слишком много жалоб. Попробуйте позже." };
   }

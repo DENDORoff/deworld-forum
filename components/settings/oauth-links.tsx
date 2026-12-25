@@ -12,6 +12,7 @@ import {
   GitHubIcon,
   GoogleIcon,
   TelegramIcon,
+  YandexIcon,
 } from "@/components/auth/provider-icons";
 import { linkOAuthAction, unlinkOAuthAction } from "@/lib/actions/oauth-link";
 import { prisma } from "@/lib/db";
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 const ICONS: Record<OAuthProviderId, ComponentType<{ size?: number }>> = {
   google: GoogleIcon,
+  yandex: YandexIcon,
   github: GitHubIcon,
   discord: DiscordIcon,
   telegram: TelegramIcon,
@@ -36,7 +38,6 @@ export async function OAuthLinks({
   if (!session?.user?.id) return null;
 
   const providers = configuredOAuthProviders();
-  if (providers.length === 0) return null;
 
   const [accounts, user, flashNotice] = await Promise.all([
     prisma.account.findMany({
@@ -64,14 +65,14 @@ export async function OAuthLinks({
     <section
       id="oauth"
       aria-labelledby="oauth-heading"
-      className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm"
+      className="panel scroll-mt-24 p-6"
     >
       <h2 id="oauth-heading" className="font-display text-lg text-stone-900">
-        Привязка соцсетей
+        Соцсети
       </h2>
       <p className="mt-1.5 text-sm text-stone-600">
-        Привяжите Google, GitHub, Discord или Telegram, чтобы входить на форум через удобный сервис.
-        Отвязка последнего способа входа запрещена.
+        Привязанный сервис появится среди способов входа: пароль вводить не придётся.
+        Последний способ входа отвязать нельзя.
       </p>
 
       {activeNotice && (
@@ -85,6 +86,12 @@ export async function OAuthLinks({
           )}
         >
           {activeNotice.message}
+        </p>
+      )}
+
+      {providers.length === 0 && (
+        <p className="mt-4 rounded-xl border border-dashed border-stone-200 px-4 py-6 text-center text-sm text-stone-500">
+          Вход через соцсети пока не подключён администратором сайта.
         </p>
       )}
 
@@ -131,12 +138,7 @@ export async function OAuthLinks({
                       ? undefined
                       : "Сначала задайте пароль или привяжите другой способ входа"
                   }
-                  className={cn(
-                    "focus-ring inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-                    isLinked
-                      ? "border border-stone-200 bg-white text-stone-700 hover:border-red-300 hover:text-red-700"
-                      : "on-light bg-stone-900 text-amber-300 hover:bg-stone-800",
-                  )}
+                  className="btn-secondary focus-ring px-4 py-2 text-sm"
                 >
                   {isLinked ? (
                     <>

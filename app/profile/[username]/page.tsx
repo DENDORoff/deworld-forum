@@ -126,7 +126,7 @@ async function ProfileContent({
         {isMe && (
           <Link
             href="/settings"
-            className="focus-ring inline-flex shrink-0 items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-800"
+            className="btn-secondary focus-ring shrink-0 px-4 py-2.5 text-sm"
           >
             Редактировать профиль
           </Link>
@@ -148,7 +148,7 @@ async function ProfileContent({
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-2xl border border-stone-100 bg-white p-4 shadow-sm"
+                className="panel p-4"
               >
                 <stat.icon size={18} className="text-orange-500" aria-hidden />
                 <dd className="mt-2 font-display text-2xl text-stone-900">{stat.value}</dd>
@@ -180,7 +180,7 @@ async function ProfileContent({
                 >
                   <span
                     aria-hidden
-                    className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500 font-display text-lg text-white shadow"
+                    className="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 font-display text-lg text-amber-500"
                   >
                     {achievement.title.trim().charAt(0).toUpperCase()}
                   </span>

@@ -27,7 +27,7 @@ export async function SiteHeader() {
   return (
     <header
       data-site-header
-      className="sticky top-0 z-50 border-b border-orange-100/80 bg-white/85 backdrop-blur-md"
+      className="sticky top-0 z-50"
     >
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo />
@@ -96,7 +96,7 @@ export async function SiteHeader() {
               </Link>
               <Link
                 href="/signup"
-                className="focus-ring inline-flex items-center rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-orange-500/30 transition-colors hover:bg-brand-hover"
+                className="btn-primary focus-ring px-4 py-2 text-sm"
               >
                 Регистрация
               </Link>

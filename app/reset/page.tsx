@@ -50,7 +50,7 @@ async function ResetContent({
         </p>
         <Link
           href="/forgot"
-          className="focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-brand-hover"
+          className="btn-primary focus-ring mt-6 px-6 py-3"
         >
           Запросить сброс снова
         </Link>
@@ -71,7 +71,7 @@ async function ResetContent({
         </p>
       </div>
       <div className="mt-8 min-w-0 lg:col-span-6 lg:col-start-7 lg:mt-0">
-        <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-lg shadow-orange-100/40 sm:p-8">
+        <div className="panel p-6 sm:p-8">
           <ResetPasswordForm token={token} />
         </div>
       </div>

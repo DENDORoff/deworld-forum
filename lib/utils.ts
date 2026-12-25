@@ -63,12 +63,16 @@ export function isPremiumActive(user: PremiumCapable | null | undefined): boolea
   return new Date(user.premiumUntil).getTime() > Date.now();
 }
 
-/** Человекочитаемое склонение: 1 тема / 2 темы / 5 тем */
-export function plural(count: number, one: string, few: string, many: string): string {
+/** Слово в нужной форме: тема / темы / тем */
+export function pluralWord(count: number, one: string, few: string, many: string): string {
   const mod10 = count % 10;
   const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return `${count} ${one}`;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
-    return `${count} ${few}`;
-  return `${count} ${many}`;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
+
+/** Человекочитаемое склонение: 1 тема / 2 темы / 5 тем */
+export function plural(count: number, one: string, few: string, many: string): string {
+  return `${count} ${pluralWord(count, one, few, many)}`;
 }

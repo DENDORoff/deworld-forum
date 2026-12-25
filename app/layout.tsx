@@ -12,11 +12,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { CookieBanner } from "@/components/cookie-banner";
 import { EmailVerificationBanner } from "@/components/email-verification-banner";
 import { PresenceTracker } from "@/components/presence-tracker";
+import { ViewTracker } from "@/components/view-tracker";
 import { SiteBehavior } from "@/components/site-behavior";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { absoluteUrl, siteUrl } from "@/lib/utils";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
-import { themeInitScript } from "@/lib/theme";
 
 const rubik = Rubik({
   variable: "--font-rubik",
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1c1610",
+  themeColor: "#04161d",
   width: "device-width",
   initialScale: 1,
 };
@@ -100,8 +100,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${rubik.variable} ${russoOne.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-white font-sans text-stone-900">
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      <body className="flex min-h-full flex-col font-sans">
         <Suspense fallback={<SiteHeaderSkeleton />}>
           <SiteHeader />
         </Suspense>
@@ -112,6 +111,9 @@ export default function RootLayout({
         <SiteFooter />
         <CookieBanner />
         <PresenceTracker />
+        <Suspense fallback={null}>
+          <ViewTracker />
+        </Suspense>
         <SiteBehavior />
         <ConfirmDialog />
         <Script

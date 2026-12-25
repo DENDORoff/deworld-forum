@@ -11,7 +11,7 @@ export function Logo({ className, compact = false }: { className?: string; compa
       aria-label="DEWORLD — на главную"
       className={cn("focus-ring group flex items-center gap-2.5", className)}
     >
-      <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-espresso ring-1 ring-orange-200/40 transition-transform duration-200 group-hover:scale-[1.03]">
+      <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-ink/50 ring-1 ring-orange-200/40 transition-transform duration-200 group-hover:scale-[1.03]">
         <Image
           src="/brand/dw-new.png"
           alt="DEWORLD"

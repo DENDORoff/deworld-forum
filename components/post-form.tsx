@@ -48,7 +48,7 @@ export function PostForm({ topicId }: { topicId: string }) {
         event.preventDefault();
         if (canSubmit) submit();
       }}
-      className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm"
+      className="panel p-4"
     >
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor="post-content" className="text-sm font-semibold text-stone-800">
@@ -98,11 +98,11 @@ export function PostForm({ topicId }: { topicId: string }) {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary focus-ring px-5 py-2.5 text-sm"
         >
           {isPending ? (
             <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink" aria-hidden />
               Отправляем…
             </>
           ) : (

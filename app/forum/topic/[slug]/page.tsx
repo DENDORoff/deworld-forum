@@ -16,7 +16,7 @@ import { notFound } from "next/navigation";
 import { getServerSession } from "@/lib/server-auth";
 import { prisma } from "@/lib/db";
 import { canSeePremium } from "@/lib/forum-visibility";
-import { absoluteUrl, formatDateTime, timeAgo } from "@/lib/utils";
+import { absoluteUrl, formatDateTime, plural, pluralWord, timeAgo } from "@/lib/utils";
 import { SITE_NAME } from "@/lib/constants";
 import { UserAvatar } from "@/components/user-avatar";
 import { RoleBadge } from "@/components/role-badge";
@@ -133,23 +133,13 @@ async function TopicContent({
         </p>
         <Link
           href="/premium"
-          className="on-light focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-semibold text-stone-950 hover:bg-amber-400"
+          className="btn-primary focus-ring mt-6 px-6 py-3"
         >
           <Crown size={18} aria-hidden />
           Узнать о Премиум
         </Link>
       </section>
     );
-  }
-
-  // Считаем просмотр (не блокируем рендер при ошибке)
-  try {
-    await prisma.topic.update({
-      where: { id: topic.id },
-      data: { views: { increment: 1 } },
-    });
-  } catch (error) {
-    console.error("[topic] view increment failed", error);
   }
 
   const totalPosts = await prisma.post.count({ where: { topicId: topic.id } });
@@ -227,7 +217,7 @@ async function TopicContent({
                 </span>
               )}
               <span className="inline-flex items-center gap-1">
-                <Eye size={12} aria-hidden /> {topic.views + 1} просмотров
+                <Eye size={12} aria-hidden /> {plural(topic.views, "просмотр", "просмотра", "просмотров")}
               </span>
               <span>Создана {formatDateTime(topic.createdAt)}</span>
             </div>
@@ -240,7 +230,11 @@ async function TopicContent({
           {page === 1 && (
             <article className="border-b border-stone-100 py-6">
               <div className="flex items-start gap-4">
-                <Link href={profileHref(topic.author)} className="shrink-0">
+                <Link
+                  href={profileHref(topic.author)}
+                  aria-label={`Профиль: ${topic.author.name ?? topic.author.username ?? "Аноним"}`}
+                  className="shrink-0"
+                >
                   <UserAvatar
                     name={topic.author.name}
                     username={topic.author.username}
@@ -291,7 +285,11 @@ async function TopicContent({
                   className={`py-6 ${post.isSolution ? "rounded-2xl bg-emerald-50/60 px-4 ring-1 ring-emerald-200" : ""}`}
                 >
                   <div className="flex items-start gap-4">
-                    <Link href={profileHref(post.author)} className="shrink-0">
+                    <Link
+                      href={profileHref(post.author)}
+                      aria-label={`Профиль: ${post.author.name ?? post.author.username ?? "Аноним"}`}
+                      className="shrink-0"
+                    >
                       <UserAvatar
                         name={post.author.name}
                         username={post.author.username}
@@ -399,7 +397,7 @@ async function TopicContent({
         {/* ── Сайдбар ───────────────────────────────────────────────── */}
         <aside className="min-w-0 lg:col-span-3">
           <div className="sticky top-20 space-y-5">
-            <div className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+            <div className="panel p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
                 Автор темы
               </p>
@@ -422,30 +420,21 @@ async function TopicContent({
                   </span>
                 </span>
               </Link>
-              <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-stone-100 pt-4 text-center text-xs text-stone-500">
-                <div>
-                  <dt className="sr-only">Ответов</dt>
+              <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-stone-100 pt-4 text-center text-xs text-stone-500">
+                <div className="flex flex-col-reverse">
+                  <dt>{pluralWord(topic.replyCount, "ответ", "ответа", "ответов")}</dt>
                   <dd className="font-display text-base text-stone-800">{topic.replyCount}</dd>
-                  ответов
                 </div>
-                <div>
-                  <dt className="sr-only">Просмотров</dt>
-                  <dd className="font-display text-base text-stone-800">{topic.views + 1}</dd>
-                  просмотров
-                </div>
-                <div>
-                  <dt className="sr-only">Раздел</dt>
-                  <dd className="truncate font-display text-base text-stone-800" title={topic.category.name}>
-                    {topic.category.name}
-                  </dd>
-                  раздел
+                <div className="flex flex-col-reverse">
+                  <dt>{pluralWord(topic.views, "просмотр", "просмотра", "просмотров")}</dt>
+                  <dd className="font-display text-base text-stone-800">{topic.views}</dd>
                 </div>
               </dl>
             </div>
 
             <Link
               href={`/forum/${topic.category.slug}`}
-              className="focus-ring flex items-center justify-between gap-2 rounded-2xl border border-stone-100 bg-white px-5 py-4 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-800"
+              className="panel focus-ring flex items-center justify-between gap-2 px-5 py-4 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-200 hover:text-orange-800"
             >
               <span className="flex items-center gap-2">
                 <MessagesSquare size={16} aria-hidden />
@@ -495,7 +484,7 @@ function AuthorLine({
 
 function TopicSkeleton() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6" aria-hidden>
+    <div className="mx-auto min-h-dvh max-w-6xl px-4 py-8 sm:px-6" aria-hidden>
       <div className="skeleton h-4 w-64" />
       <div className="skeleton mt-3 h-9 w-2/3" />
       <div className="mt-6 flex gap-6">

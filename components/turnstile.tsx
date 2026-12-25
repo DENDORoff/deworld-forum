@@ -34,7 +34,7 @@ export function Turnstile() {
       window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         callback: (t: string) => setToken(t),
-        theme: "light",
+        theme: "dark",
       });
     };
 

@@ -123,7 +123,7 @@ export function CreateCategoryForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="focus-ring ml-auto inline-flex shrink-0 items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+          className="btn-primary focus-ring ml-auto shrink-0 px-4 py-2 text-sm"
         >
           {isPending ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
           Создать
@@ -139,7 +139,7 @@ export function CategoryRow({ category }: { category: CategoryRowData }) {
   const state = updateState.status !== "idle" ? updateState : deleteState;
 
   return (
-    <li className="rounded-2xl border border-stone-100 bg-white p-4 shadow-sm">
+    <li className="panel p-4">
       <form action={updateAction}>
         <input type="hidden" name="id" value={category.id} />
         <div className="flex items-center justify-between gap-3">

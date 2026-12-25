@@ -42,7 +42,7 @@ export async function POST(req: Request): Promise<Response> {
       expectedChallenge: challenge,
       expectedOrigin: origin,
       expectedRPID: rpID,
-      requireUserVerification: false,
+      requireUserVerification: true,
     });
   } catch (error) {
     console.error("[webauthn] регистрация не прошла проверку", error);

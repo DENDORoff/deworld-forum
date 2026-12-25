@@ -111,7 +111,7 @@ async function CategoryContent({
         </p>
         <Link
           href="/premium"
-          className="on-light focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-semibold text-stone-950 hover:bg-amber-400"
+          className="btn-primary focus-ring mt-6 px-6 py-3"
         >
           <Crown size={18} aria-hidden />
           Узнать о Премиум
@@ -169,7 +169,7 @@ async function CategoryContent({
         {session?.user ? (
           <Link
             href={`/forum/new?category=${category.slug}`}
-            className="focus-ring inline-flex shrink-0 items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-orange-500/30 transition-colors hover:bg-brand-hover"
+            className="btn-primary focus-ring shrink-0 px-4 py-2.5 text-sm"
           >
             <Plus size={17} aria-hidden />
             Новая тема
@@ -177,7 +177,7 @@ async function CategoryContent({
         ) : (
           <Link
             href={`/signin?callbackUrl=${encodeURIComponent(`/forum/new?category=${category.slug}`)}`}
-            className="focus-ring inline-flex shrink-0 items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-800"
+            className="btn-secondary focus-ring shrink-0 px-4 py-2.5 text-sm"
           >
             Войти, чтобы писать
           </Link>

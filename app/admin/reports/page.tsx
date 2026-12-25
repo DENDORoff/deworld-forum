@@ -82,7 +82,7 @@ async function AdminReportsContent() {
     const target = targets.get(key);
     const title = target?.title ?? `${report.targetType} ${report.targetId.slice(0, 12)}…`;
     return (
-      <li key={report.id} className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm">
+      <li key={report.id} className="panel p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-sm">

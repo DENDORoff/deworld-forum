@@ -19,7 +19,7 @@ export async function POST(): Promise<Response> {
 
   const options = await generateAuthenticationOptions({
     rpID,
-    userVerification: "preferred",
+    userVerification: "required",
   });
 
   (await cookies()).set(PASSKEY_CHALLENGE_COOKIE, options.challenge, {

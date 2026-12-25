@@ -5,14 +5,15 @@
 "use server";
 
 import { createHash, randomBytes } from "node:crypto";
-import { headers } from "next/headers";
 
+import { clientIp as ipAddress } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { emailSchema, passwordSchema } from "@/lib/validations";
 import { absoluteUrl } from "@/lib/utils";
 import { sendPasswordResetMail, mailEnabled } from "@/lib/mail";
 import { rateLimit } from "@/lib/rate-limit";
+import { deleteAllAuthSessions } from "@/lib/auth-sessions";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { z } from "zod";
 
@@ -22,11 +23,6 @@ export interface ResetFormState {
 }
 
 const TOKEN_TTL_MS = 60 * 60 * 1000; // 1 час
-
-async function ipAddress(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
-}
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -46,7 +42,7 @@ export async function forgotPasswordAction(
     return { status: "error", message: "Подтвердите, что вы не робот (капча)." };
   }
 
-  const rl = rateLimit(`forgot:${ip ?? "unknown"}`, 3, 60 * 60 * 1000);
+  const rl = await rateLimit(`forgot:${ip ?? "unknown"}`, 3, 60 * 60 * 1000);
   if (!rl.success) {
     return { status: "error", message: "Слишком много запросов. Попробуйте позже." };
   }
@@ -77,9 +73,10 @@ export async function forgotPasswordAction(
   });
 
   if (!mailEnabled()) {
-    console.log(
-      `[forgot] SMTP не настроен. Сброс для ${email} (не отправлен). Ссылка: ${absoluteUrl(`/reset?token=${token}`)}`,
-    );
+    // Ссылка сброса — это доступ к аккаунту: в production-логи её не пишем.
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`[forgot] SMTP не настроен. Ссылка: ${absoluteUrl(`/reset?token=${token}`)}`);
+    }
     return {
       status: "success",
       message:
@@ -99,7 +96,7 @@ export async function forgotPasswordAction(
       .deleteMany({ where: { identifier: email, token: tokenHash } })
       .catch(() => undefined);
     console.error(
-      `[forgot] SMTP отклонил письмо для ${email}. Проверьте SMTP_URL / пароль приложения.`,
+      "[forgot] SMTP отклонил письмо. Проверьте SMTP_URL / пароль приложения.",
     );
     return {
       status: "error",
@@ -161,6 +158,8 @@ export async function resetPasswordAction(
     }),
     prisma.verificationToken.deleteMany({ where: { identifier: email } }),
   ]);
+
+  await deleteAllAuthSessions(user.id);
 
   try {
     await prisma.auditLog.create({

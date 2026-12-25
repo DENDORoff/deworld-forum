@@ -38,7 +38,7 @@ function ChannelLink({ href, label = "Перейти на канал" }: { href:
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="on-light focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-800"
+      className="btn-secondary focus-ring mt-4 px-4 py-2.5 text-sm"
     >
       <MonitorPlay size={16} aria-hidden /> {label}
     </a>
@@ -154,7 +154,7 @@ export function YouTubeCarousel() {
 
   return (
     <div>
-      <div className="overflow-hidden rounded-2xl border border-orange-100 bg-espresso shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-orange-100 bg-ink/50 shadow-sm">
         {playing ? (
           <iframe
             key={current.videoId}
@@ -178,8 +178,8 @@ export function YouTubeCarousel() {
               loading="lazy"
               className="h-full w-full object-cover"
             />
-            <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/40">
-              <span className="on-light flex h-16 w-16 items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition-transform group-hover:scale-105">
+            <span className="absolute inset-0 flex items-center justify-center bg-ink/30 transition-colors group-hover:bg-ink/10">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full btn-primary transition-transform group-hover:scale-105">
                 <Play size={30} fill="currentColor" aria-hidden />
               </span>
             </span>
@@ -193,7 +193,7 @@ export function YouTubeCarousel() {
           href={currentUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="on-light focus-ring shrink-0 rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-800"
+          className="btn-secondary focus-ring shrink-0 px-3 py-1.5 text-xs"
         >
           Смотреть на YouTube
         </a>
@@ -231,8 +231,8 @@ export function YouTubeCarousel() {
                     loading="lazy"
                     className="h-full w-full object-cover"
                   />
-                  <span className="absolute inset-0 flex items-center justify-center bg-espresso/20 opacity-0 transition-opacity group-hover:opacity-100">
-                    <Play size={22} className="text-white drop-shadow" fill="currentColor" aria-hidden />
+                  <span className="absolute inset-0 flex items-center justify-center bg-ink/40 opacity-0 transition-opacity group-hover:opacity-100">
+                    <Play size={22} className="text-stone-950 drop-shadow" fill="currentColor" aria-hidden />
                   </span>
                 </span>
                 <span className="line-clamp-2 block p-2 text-[11px] font-medium leading-snug text-stone-700">

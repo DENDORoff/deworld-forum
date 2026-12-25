@@ -42,20 +42,19 @@ async function PremiumContent() {
   return (
     <>
       {/* Hero */}
-      <section className="on-dark relative overflow-hidden bg-[#201405] py-16 text-center sm:py-20">
-        <div className="dot-grid-dark pointer-events-none absolute inset-0" aria-hidden />
+      <section className="relative overflow-hidden py-16 text-center sm:py-20">
         <div className="relative mx-auto max-w-3xl px-4">
           <Crown size={52} strokeWidth={1.5} className="mx-auto text-amber-400" aria-hidden />
-          <h1 className="mt-5 font-display text-4xl text-amber-50 sm:text-5xl">
+          <h1 className="mt-5 font-display text-4xl text-stone-900 sm:text-5xl">
             Поддержи проект —
             <br />
-            получи <span className="text-amber-400">больше</span>
+            получи <span className="text-sun">больше</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-orange-100/80">
+          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-stone-600">
             Премиум DEWORLD — честная поддержка сервера: железо, моды, призы для ивентов.
             А взамен — расширение возможностей в игре и на форуме.
           </p>
-          <p className="mt-6 font-display text-xl text-amber-300">
+          <p className="mt-6 font-display text-xl text-amber-400">
             {priceLabel ?? "Стоимость и условия уточняйте в Discord"}
           </p>
         </div>
@@ -84,7 +83,7 @@ async function PremiumContent() {
       {/* Как оформить */}
       <section
         aria-labelledby="buy-heading"
-        className="on-light border-t border-orange-100 bg-[#FFF7EC] py-14"
+        className="band py-14"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 id="buy-heading" className="font-display text-2xl text-stone-900 sm:text-3xl">
@@ -111,7 +110,7 @@ async function PremiumContent() {
                 text: "Виджет премиума появится в профиле и на сервере, раздел «Премиум-клуб» откроется автоматически.",
               },
             ].map((item) => (
-              <li key={item.step} className="rounded-2xl border border-amber-200/80 bg-white p-6 shadow-sm">
+              <li key={item.step} className="panel p-6">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
                   <item.icon size={20} aria-hidden />
                 </span>
@@ -129,7 +128,7 @@ async function PremiumContent() {
               href={DISCORD_INVITE}
               target="_blank"
               rel="noopener noreferrer"
-              className="on-light focus-ring inline-flex items-center gap-2 rounded-xl bg-stone-900 px-8 py-4 text-base font-semibold text-amber-300 transition-colors hover:bg-stone-800"
+              className="btn-primary focus-ring px-8 py-4 text-base"
             >
               Оформить в Discord
             </a>

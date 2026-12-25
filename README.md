@@ -3,8 +3,8 @@
 > Всё ещё Minecraft, просто лучше.
 
 Сайт-лендинг и форум Minecraft-проекта **DEWORLD** (de-world.net): лендинг с живым статусом
-сервера, форум с разделами и темами, регистрация и вход (email, Google, GitHub, Discord, VK,
-Minecraft по LimboAuth), 2FA, роли, премиум-подписка, админ-панель для редактирования контента,
+сервера, форум с разделами и темами, регистрация и вход (email, ключи доступа, Google, Яндекс, GitHub,
+Discord, Telegram, Minecraft по LimboAuth), 2FA, роли, премиум-подписка, админ-панель для редактирования контента,
 юридические страницы и GDPR/152-ФЗ-инструменты (удаление аккаунта, экспорт, cookie-баннер).
 
 ## Стек
@@ -17,9 +17,7 @@ Minecraft по LimboAuth), 2FA, роли, премиум-подписка, ад�
 - **Auth.js (NextAuth v5)** — JWT-сессии, OAuth-провайдеры, Credentials + LimboAuth
 - **Node 26**
 
-> ⚠️ Production-сборка — через **webpack** (`next build --webpack`): у Turbopack отдельный
-> технический баг (`generate_source_map was canceled`) на нашей сборке. Dev-сервер
-> (`next dev`) работает на Turbopack по-прежнему.
+> План работ и сравнение хостингов — в [docs/PLAN.md](docs/PLAN.md).
 
 ## Что реализовано
 
@@ -35,13 +33,15 @@ Minecraft по LimboAuth), 2FA, роли, премиум-подписка, ад�
 
 **Форум (`/forum`)**
 - Разделы, темы, ответы; slug'и из транслитерированного заголовка (`/forum/topic/sezon-3-…`)
-- Закрепление/закрытие тем, лайки, «ответ» как решение обсуждения, счётчик просмотров
+- Закрепление/закрытие тем, лайки, «ответ» как решение обсуждения
+- Просмотры: один на посетителя за 24 часа, автор свою тему не накручивает; общий счётчик сайта — в подвале (`lib/views.ts`)
 - Премиум-раздел «Премиум-клуб» (доступ по подписке), прем-темы
 - Поиск по темам (`/forum/search`), пагинация, пустой-стейт, скелетоны вместо спинеров
 - Система жалоб: кнопка «Пожаловаться» под темами/ответами, модерация в `/admin/reports`
 
 **Аккаунты**
-- Регистрация/вход по email+паролю (bcrypt), OAuth: Google / GitHub / Discord / VK (env-gated)
+- Регистрация/вход по email+паролю (bcrypt), OAuth: Google / Яндекс / GitHub / Discord, Telegram Login Widget (видны только настроенные)
+- **Ключи доступа (passkeys)**: добавляются в `/settings`, вход без пароля с обязательным PIN или биометрией
 - Вход ником Minecraft по паролю LimboAuth (сверка по БД LimboAuth; опционально, `LIMBOAUTH_DATABASE_URL`)
 - **2FA (TOTP)**: подключение по QR-коду, код запрашивается при входе
 - Привязка соцсетей в `/settings`: кнопки «Привязать/Отвязать», статус и защита от отвязки последнего способа входа. Привязка возможна только из авторизованной сессии по подписанному намерению; email провайдера никогда не связывает аккаунты автоматически. Привязка Minecraft-ника — в отдельном разделе настроек
@@ -50,7 +50,7 @@ Minecraft по LimboAuth), 2FA, роли, премиум-подписка, ад�
   Кнопка «Обновить аватар по скину» обновляет голову после смены скина; при недоступности картинки
   показываются инициалы. Отвязка ника удаляет только скин-аватар.
 - Восстановление пароля по email-токену (1 час, письма только при настроенном SMTP)
-- **Тема оформления** в `/settings`: системная / светлая / тёмная. Палитры разделены на уровне CSS-токенов Tailwind; выбор хранится в localStorage и применяется до первой отрисовки
+- Оформление: одна тёмная тема, палитра и компоненты (`panel`, `btn-*`) описаны в `app/globals.css`
 - Роли: `USER` < `MODERATOR` < `ADMIN`; премиум-флаг `premiumUntil`
 - **Cloudflare Turnstile** на регистрации/входе/восстановлении (тестовые ключи в коде; для production задайте `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`)
 
@@ -106,37 +106,30 @@ npm run build
 npm start
 ```
 
-## Деплой на Vercel + Neon
+## Деплой на Cloudflare Workers
 
-Сделано (подробности в PR просит): репозиторий **github.com/DENDORoff/deworld-forum**, проект Vercel `deworld-forum` (production URL: https://deworld-forum.vercel.app), Neon-проект `deworld-forum` (eu-central-1, branch `production`). Production-ветка `master`.
+Нужен тариф **Workers Paid**: на бесплатном всего 10 мс CPU на запрос, страницам форума
+требуется больше. База остаётся в Neon. Публикует workflow `.github/workflows/deploy.yml`,
+запуск вручную. С компьютера деплой заблокирован: OpenNext вшил бы в Worker локальный `.env`.
 
-Что сделано:
-1. Neon: проект создан в регионе Europe Central 1 (Frankfurt), `neon init`, `neon env pull` → `DATABASE_URL`/`DATABASE_URL_UNPOOLED`.
-2. Применены миграции (`20261119000000_init`, `20261119194649_notifications`, `20261127211828_visitor_stats`), выполнен seed (разделы, достижения, настройки, администратор).
-3. Vercel: проект `deworld-forum`, env-переменные залиты через CLI, production задеплоен, алиас `deworld-forum.vercel.app`. Production открыт публично; превью-деплои закрыты Vercel Authentication.
-4. **Домен `de-world.net` добавлен в проект, но ждёт DNS**: на DNS-провайдере пропишите записи (ниже) и дождитесь верификации — Vercel сам выпустит SSL.
-5. ⚠️ **Инициализация БД**: для production БД сид выполнен. Продовый пароль администратора — `bYaayt3JunNC`, **смените его сразу** в `/settings` → «Логин и пароль».
+Подготовка, один раз:
 
-### DNS для de-world.net
+1. `npx wrangler login`, затем `npx wrangler r2 bucket create deworld-forum-cache`.
+2. GitHub → Settings → Secrets and variables → Actions:
+   - secrets: `DATABASE_URL` (адрес с пулером), `DATABASE_URL_UNPOOLED`, `AUTH_SECRET`,
+     `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`;
+   - variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
+     `NEXT_PUBLIC_DISCORD_INVITE`, `NEXT_PUBLIC_DISCORD_GUILD_ID`.
+3. Actions → Deploy → Run workflow.
+4. Остальные переменные из таблицы ниже — секретами Worker'а:
+   `npx wrangler secret put AUTH_GOOGLE_ID` и так далее, включая `DATABASE_URL`,
+   `AUTH_SECRET`, `AUTH_URL` и `NEXT_PUBLIC_SITE_URL`.
+5. Проверить сайт на адресе `*.workers.dev`, затем в панели Cloudflare подключить к Worker'у
+   домен `de-world.net` (Settings → Domains & Routes) вместо записи на Vercel.
 
-| Тип | Имя | Значение |
-|---|---|---|
-| A | `@` | `76.76.21.21` |
-| CNAME | `www` | `cname.vercel-dns.com` |
-| TXT | `_vercel` | `vc-domain-verify=de-world.net,995817e57fe329e8c4f9` |
-| TXT | `_vercel` | `vc-domain-verify=www.de-world.net,4133388169c6844887eb` |
+Локальная проверка в среде Workers: `npm run cf:build`, затем `npm run cf:preview`.
 
-После верификации и выпуска SSL всё заработает на `de-world.net`.
-
-### Как деплоить дальше
-
-```bash
-# Токен Vercel CLI: npx vercel login (или заведите VERCEL_TOKEN)
-git push                              # код на GitHub (repo уже привязан к Vercel через Git Integration)
-npx vercel deploy --prod --yes --token <token>
-```
-
-После добавления домена и привязки репозитория к проекту в Vercel каждый push в `master` будет деплоиться автоматически.
+Проект по-прежнему собирается обычным `npm run build` и работает на любом Node-сервере.
 
 ### Переменные окружения
 
@@ -150,7 +143,9 @@ npx vercel deploy --prod --yes --token <token>
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | вход через Google | опционально |
 | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | вход через GitHub | опционально |
 | `AUTH_DISCORD_ID` / `AUTH_DISCORD_SECRET` | вход через Discord (+sync профиля) | опционально |
-| `AUTH_VK_ID` / `AUTH_VK_SECRET` | вход через ВКонтакте (oauth.vk.com) | опционально |
+| `AUTH_YANDEX_ID` / `AUTH_YANDEX_SECRET` | вход через Яндекс ([oauth.yandex.ru](https://oauth.yandex.ru); права: почта, имя, аватар) | опционально |
+| `AUTH_TELEGRAM_BOT_TOKEN` | вход через Telegram; у @BotFather выполните `/setdomain` с доменом сайта | опционально |
+| `AUTH_TELEGRAM_BOT_USERNAME` | имя бота, если не хотите запрашивать его через `getMe` | опционально |
 | `LIMBOAUTH_DATABASE_URL` | отдельный пул к БД LimboAuth (вход по нику/паролю) | опционально |
 | `LIMBOAUTH_TABLE` / `..._USERNAME_COLUMN` / `..._PASSWORD_COLUMN` / `..._ID_COLUMN` | имена таблицы/колонок LimboAuth (по умолчанию `limboauth`, `name`, `password`, `id`) | опционально |
 | `MINECRAFT_HOST` / `MINECRAFT_PORT` (или `MINECRAFT_SERVER_HOST` / `MINECRAFT_SERVER_PORT`) | виджет статуса; поддерживается формат `host:port` | по умолчанию `mc.de-world.net:30077` (порт из SRV; 25565 не работает) |
@@ -192,17 +187,12 @@ npx prisma migrate reset --force   # дроп + миграции + seed
 - **XSS**: React экранирует весь пользовательский ввод; «маркдаун-лайт» рендерит текст,
   ссылки только в `rel="noopener noreferrer nofollow"`. HTML не интерпретируется.
 - **SQL**: только Prisma с параметризованными запросами. Никакой склейки строк.
-- **Proxy (бывший middleware)** — `proxy.ts`:
-  - CSP без nonce: `default-src 'self'`, `script-src 'self' 'unsafe-inline'` (статические
-    inline-скрипты Next.js), `frame-src` только YouTube/Discord;
-  - `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`;
-  - оптимистичная защита `/admin` (роль MODERATOR/ADMIN) и `/settings` (авторизация);
-  - полная проверка прав — в каждой Server Action (защита от прямого POST).
+- **Заголовки** (`next.config.ts`): CSP, `X-Frame-Options: DENY`, `nosniff`, HSTS, `Referrer-Policy`, `Permissions-Policy`.
+- **Права**: каждая страница админки и каждая Server Action проверяют роль сами.
 - **Rate limiting**: вход (5 попыток / 15 мин / IP+email), регистрация (5/час/IP), создание тем/постов,
-  привязка Minecraft. In-memory; для нескольких инстансов замените на Redis (см. `lib/rate-limit.ts`).
+  привязка Minecraft. Счётчики в PostgreSQL, общие для всех инстансов (`lib/rate-limit.ts`).
 - **Аудит**: все значимые действия пишутся в `AuditLog` (IP, user agent IP, цель) — `/admin/logs`.
 - **Роли**: проверяются на сервере, прокидываются в JWT-claims (перечитываются из БД раз в 10 мин).
-- **Уязвимости зависимостей**: `npm audit` — **0** найденных на момент сдачи.
 
 > Жёсткий CSP с per-request nonce (без `unsafe-inline`) требует всех страниц динамическими;
 > текущий компромисс — статический shell + стриминг (PPR). Если потребуется — включите nonce-вариант,
@@ -221,7 +211,7 @@ npx prisma migrate reset --force   # дроп + миграции + seed
 **Осталось на вас (обязательно перед публичным запуском):**
 1. Заполнить **ИП/самозанятый реквизиты** в `app/legal/requisites/page.tsx` (ИНН, адрес, статус; оферта на оплату).
 2. Подать **уведомление в РКН** (rkn.gov.ru) об обработке ПДн и указать номер реестровой записи в `/legal/requisites` и `/legal/privacy`.
-3. Поскольку hosting/DB в США (Vercel + Neon), проверьте применимость ст. 12 152-ФЗ
+3. Поскольку hosting/DB в США (Cloudflare + Neon), проверьте применимость ст. 12 152-ФЗ
    («трансграничная передача») и реестр стран, обеспечивающих адекватную защиту:
    для полной гарантии локализации баз первичных ПДн россиян рассмотрите российские
    хостинг/БД (решение за владельцем проекта).
@@ -245,7 +235,7 @@ components/             # UI (серверные и клиентские ком�
 lib/                    # db, actions (server), validations, settings, auth-хелперы, …
 prisma/                 # schema.prisma, migrations, seed.ts (+ seed-demo.ts)
 types/                  # расширение типов NextAuth
-proxy.ts                # security-заголовки + защита /admin, /settings
+wrangler.jsonc          # настройки Cloudflare Workers
 ```
 
 ## Плагин для Minecraft и Roadmap
@@ -269,16 +259,7 @@ IntelliJ IDEA) для интеграции:
 - Оплата премиума (ЮKassa/CloudPayments) с пересчётом цены на сервере и webhook-выдачей премиума;
 - Email-восстановление пароля (после подключения SMTP/Resend: `RESEND_API_KEY`);
 - Discord webhook-логи разных категорий в админке;
-- Redis rate limiting; реальная CSP с nonce (если решим оплатить динамикой всех страниц).
-
-## npm audit
-
-На момент сдачи: **0 уязвимостей** (`npm audit`). После любых обновлений зависимостей повторите:
-
-```bash
-npm audit
-npm audit fix
-```
+- Реальная CSP с nonce (если решим оплатить динамикой всех страниц).
 
 ## Полезные команды
 

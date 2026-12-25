@@ -39,14 +39,14 @@ export default function GlobalError({
         <button
           type="button"
           onClick={reset}
-          className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-hover"
+          className="btn-primary focus-ring px-5 py-3"
         >
           <RotateCcw size={17} aria-hidden />
           Попробовать снова
         </button>
         <Link
           href="/"
-          className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-3 font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-800"
+          className="btn-secondary focus-ring px-5 py-3"
         >
           <Home size={17} aria-hidden />
           На главную

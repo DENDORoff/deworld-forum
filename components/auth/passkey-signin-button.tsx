@@ -55,7 +55,7 @@ export function PasskeySignInButton({ callbackUrl }: { callbackUrl: string }) {
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-3 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-900 disabled:opacity-60"
+        className="btn-secondary focus-ring h-12 w-full px-5 text-sm"
       >
         {loading ? (
           <Loader2 size={18} className="animate-spin" aria-hidden />

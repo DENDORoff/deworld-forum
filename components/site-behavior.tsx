@@ -3,6 +3,9 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
+/** Во сколько раз щелчок колеса длиннее стандартного. */
+const WHEEL_SPEED = 2.6;
+
 /**
  * Поведение сайта, которое нельзя выразить одним CSS:
  *  - инерционная прокрутка (Lenis) с уважением к prefers-reduced-motion;
@@ -20,13 +23,21 @@ export function SiteBehavior() {
     // ── Инерционная прокрутка ────────────────────────────────────────────
     // autoRaf: Lenis сам крутит цикл анимации; anchors: плавный переход
     // по #ссылкам внутри страницы; respectReducedMotion включён по умолчанию.
-    // lerp вместо duration — короткий инерционный хвост, как в dendoroff.github.io:
-    // прокрутка догоняет колесо почти сразу, но без резких рывков.
+    // В dendoroff.github.io щелчок колеса (100px) проезжает ~230px: скорость
+    // d·0.16 гаснет на ×0.93 за кадр. Здесь путь чуть больше, а догоняем быстрее.
     const lenis = new Lenis({
-      lerp: 0.12,
+      lerp: 0.14,
       smoothWheel: true,
-      wheelMultiplier: 1.15,
-      touchMultiplier: 1.5,
+      wheelMultiplier: WHEEL_SPEED,
+      // Тачпад шлёт много мелких событий и сам даёт инерцию: его не ускоряем.
+      virtualScroll: (data) => {
+        const isWheel = data.event.type === "wheel";
+        if (isWheel && Math.abs((data.event as WheelEvent).deltaY) < 50) {
+          data.deltaY /= WHEEL_SPEED;
+          data.deltaX /= WHEEL_SPEED;
+        }
+        return true;
+      },
       autoRaf: true,
       anchors: true,
     });

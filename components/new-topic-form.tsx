@@ -189,11 +189,11 @@ export function NewTopicForm({
         <button
           type="submit"
           disabled={!canSubmit}
-          className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white shadow-sm shadow-orange-500/30 transition-all hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary focus-ring px-6 py-3"
         >
           {isPending ? (
             <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink" aria-hidden />
               Публикуем…
             </>
           ) : (

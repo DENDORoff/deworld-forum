@@ -5,11 +5,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { z } from "zod";
 
 import { auth } from "@/auth";
 import { isSkinAvatarUrl, minecraftSkinAvatarUrl } from "@/lib/avatar";
+import { clientIp as ipAddress } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { passwordSchema, usernameSchema } from "@/lib/validations";
@@ -34,11 +34,6 @@ async function requireUserId(): Promise<string> {
   const session = await auth();
   if (!session?.user?.id) throw new Error("UNAUTHENTICATED");
   return session.user.id;
-}
-
-async function ipAddress(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
 }
 
 async function audit(
@@ -139,7 +134,7 @@ export async function updatePasswordAction(
   if (!user?.passwordHash) {
     return {
       status: "error",
-      message: "У аккаунта нет пароля (вход через внешний сервис). Смените пароль невозможна.",
+      message: "У аккаунта нет пароля (вход через внешний сервис). Задайте его через «Забыли пароль?» на странице входа.",
     };
   }
   const ok = await verifyPassword(parsed.data.currentPassword, user.passwordHash);
@@ -149,8 +144,12 @@ export async function updatePasswordAction(
     where: { id: userId },
     data: { passwordHash: await hashPassword(parsed.data.newPassword) },
   });
+  // Если пароль меняют из-за взлома, чужие сессии должны закрыться сразу.
+  const session = await auth();
+  await deleteAllAuthSessions(userId, session?.user?.sessionId);
   await audit(userId, "settings.password");
-  return { status: "success", message: "Пароль обновлён." };
+  revalidatePath("/settings");
+  return { status: "success", message: "Пароль обновлён. На других устройствах выполнен выход." };
 }
 
 // ── TOTP 2FA ───────────────────────────────────────────────────────────────
@@ -159,7 +158,7 @@ export async function updatePasswordAction(
 export async function totpStartAction(): Promise<void> {
   const userId = await requireUserId();
   const ip = await ipAddress();
-  const rl = rateLimit(`totp-start:${ip ?? userId}`, 5, 10 * 60 * 1000);
+  const rl = await rateLimit(`totp-start:${ip ?? userId}`, 5, 10 * 60 * 1000);
   if (!rl.success) return;
 
   const user = await prisma.user.findUnique({
@@ -182,6 +181,8 @@ export async function totpConfirmAction(
 ): Promise<SettingsFormState> {
   const userId = await requireUserId();
   const token = String(formData.get("token") ?? "").trim();
+  const rl = await rateLimit(`totp-confirm:${userId}`, 10, 10 * 60 * 1000);
+  if (!rl.success) return { status: "error", message: "Слишком много попыток. Подождите 10 минут." };
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -213,6 +214,8 @@ export async function totpDisableAction(
   const userId = await requireUserId();
   const password = String(formData.get("password") ?? "");
   const token = String(formData.get("token") ?? "").trim();
+  const rl = await rateLimit(`totp-disable:${userId}`, 5, 15 * 60 * 1000);
+  if (!rl.success) return { status: "error", message: "Слишком много попыток. Подождите 15 минут." };
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -256,7 +259,7 @@ export async function linkMinecraftAction(
   }
 
   const ip = await ipAddress();
-  const rl = rateLimit(`link-mc:${ip ?? userId}`, 5, 15 * 60 * 1000);
+  const rl = await rateLimit(`link-mc:${ip ?? userId}`, 5, 15 * 60 * 1000);
   if (!rl.success) {
     return { status: "error", message: "Слишком много попыток. Подождите 15 минут." };
   }
@@ -342,7 +345,7 @@ export async function refreshMinecraftSkinAvatarAction(): Promise<SettingsFormSt
   const userId = await requireUserId();
 
   const ip = await ipAddress();
-  const rl = rateLimit(`skin-avatar:${ip ?? userId}`, 10, 10 * 60 * 1000);
+  const rl = await rateLimit(`skin-avatar:${ip ?? userId}`, 10, 10 * 60 * 1000);
   if (!rl.success) {
     return { status: "error", message: "Слишком много обновлений. Подождите 10 минут." };
   }

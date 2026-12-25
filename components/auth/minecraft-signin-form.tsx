@@ -71,7 +71,7 @@ export function MinecraftSignInForm({ callbackUrl }: { callbackUrl: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="on-light focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3.5 font-semibold text-amber-300 transition-colors hover:bg-stone-800 disabled:opacity-60"
+        className="btn-primary focus-ring w-full px-5 py-3.5"
       >
         {isPending ? (
           <Loader2 size={18} className="animate-spin" aria-hidden />

@@ -93,13 +93,13 @@ async function AdminUsersContent({
         <button
           type="submit"
           aria-label="Найти"
-          className="focus-ring h-11 rounded-r-xl border border-orange-500 bg-orange-500 px-4 text-white hover:bg-brand-hover"
+          className="btn-primary focus-ring h-11 px-4 rounded-l-none"
         >
           <Search size={17} />
         </button>
       </form>
 
-      <ul className="mt-5 divide-y divide-stone-100 rounded-2xl border border-stone-100 bg-white shadow-sm">
+      <ul className="panel mt-5 divide-y divide-stone-100">
         {users.map((user) => {
           const premium = isPremiumActive(user);
           return (

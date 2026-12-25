@@ -23,9 +23,9 @@ const GUILD_ID_RE = /^\d{17,20}$/;
 export function DiscordCard() {
   const envGuildId = process.env.NEXT_PUBLIC_DISCORD_GUILD_ID?.trim() ?? "";
   const theme =
-    process.env.NEXT_PUBLIC_DISCORD_WIDGET_THEME?.trim().toLowerCase() === "dark"
-      ? "dark"
-      : "light";
+    process.env.NEXT_PUBLIC_DISCORD_WIDGET_THEME?.trim().toLowerCase() === "light"
+      ? "light"
+      : "dark";
 
   const [state, setState] = useState<WidgetState>(() =>
     GUILD_ID_RE.test(envGuildId)
@@ -62,9 +62,9 @@ export function DiscordCard() {
   }, [envGuildId]);
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+    <div className="panel flex h-full flex-col p-6">
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#5865F2]/10 text-[#5865F2]">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
           <MessageCircle size={22} aria-hidden />
         </span>
         <div>
@@ -73,7 +73,7 @@ export function DiscordCard() {
         </div>
       </div>
 
-      <div className="mt-4 flex-1">
+      <div className="mt-4 flex flex-1 flex-col">
         {state.status === "loading" ? (
           <div className="flex h-[500px] items-center justify-center rounded-xl bg-orange-50/60 ring-1 ring-orange-100">
             <p className="text-sm text-stone-500">Подключаем Discord…</p>
@@ -81,7 +81,7 @@ export function DiscordCard() {
         ) : state.status === "ready" ? (
           widgetLoaded ? (
             <>
-              <div className="mx-auto w-full max-w-[350px] overflow-hidden rounded-xl bg-[#f2f3f5] shadow-sm ring-1 ring-orange-100">
+              <div className="mx-auto w-full max-w-[350px] overflow-hidden rounded-xl ring-1 ring-stone-200">
                 <iframe
                   title="Официальный виджет сервера DEWORLD в Discord"
                   src={`https://discord.com/widget?id=${encodeURIComponent(state.guildId)}&theme=${theme}`}
@@ -99,8 +99,8 @@ export function DiscordCard() {
               </p>
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-xl bg-orange-50/60 px-6 py-10 text-center ring-1 ring-orange-100">
-              <Users size={28} className="text-[#5865F2]" aria-hidden />
+            <div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-orange-50/60 px-6 py-10 text-center ring-1 ring-orange-100">
+              <Users size={28} className="text-orange-500" aria-hidden />
               <p className="mt-2 text-sm font-medium text-stone-700">
                 Участники и онлайн-статус
               </p>
@@ -111,7 +111,7 @@ export function DiscordCard() {
               <button
                 type="button"
                 onClick={() => setWidgetLoaded(true)}
-                className="focus-ring on-light mt-4 inline-flex items-center gap-2 rounded-xl border border-[#5865F2]/30 bg-white px-4 py-2 text-sm font-semibold text-[#4752c4] transition-colors hover:bg-[#5865F2]/5"
+                className="btn-secondary focus-ring mt-4 px-4 py-2 text-sm"
               >
                 <MessageCircle size={15} aria-hidden />
                 Показать виджет
@@ -131,7 +131,7 @@ export function DiscordCard() {
         href={DISCORD_INVITE}
         target="_blank"
         rel="noopener noreferrer"
-        className="focus-ring mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#4752c4] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3645a3]"
+        className="btn-primary focus-ring mt-4 px-4 py-2.5 text-sm"
       >
         Присоединиться
         <ExternalLink size={15} aria-hidden />

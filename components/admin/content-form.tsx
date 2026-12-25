@@ -48,7 +48,7 @@ function SubmitButton({ isPending, label }: { isPending: boolean; label: string 
     <button
       type="submit"
       disabled={isPending}
-      className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+      className="btn-primary focus-ring px-5 py-2.5 text-sm"
     >
       {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
       {label}
@@ -59,7 +59,7 @@ function SubmitButton({ isPending, label }: { isPending: boolean; label: string 
 export function NavForm({ navItems }: { navItems: NavItem[] }) {
   const [state, formAction, isPending] = useActionState(updateNavAction, initialState);
   return (
-    <form action={formAction} className="rounded-2xl border border-stone-100 bg-white p-6 shadow-sm">
+    <form action={formAction} className="panel p-6">
       <h2 className="flex items-center gap-2 font-semibold text-stone-900">
         <LayoutList size={17} className="text-orange-500" aria-hidden />
         Навигация в шапке
@@ -91,7 +91,7 @@ export function FooterForm({
 }) {
   const [state, formAction, isPending] = useActionState(updateFooterAction, initialState);
   return (
-    <form action={formAction} className="rounded-2xl border border-stone-100 bg-white p-6 shadow-sm">
+    <form action={formAction} className="panel p-6">
       <h2 className="font-semibold text-stone-900">Подвал (футер)</h2>
       <p className="mt-1 text-xs text-stone-500">
         Колонки: «## Название раздела», затем пункты «Название|/url». Не более 6 колонок по 8 пунктов.
@@ -125,7 +125,7 @@ export function FooterForm({
 export function RequisitesForm({ requisites }: { requisites: OperatorRequisites }) {
   const [state, formAction, isPending] = useActionState(updateRequisitesAction, initialState);
   return (
-    <form action={formAction} className="rounded-2xl border border-stone-100 bg-white p-6 shadow-sm">
+    <form action={formAction} className="panel p-6">
       <h2 className="flex items-center gap-2 font-semibold text-stone-900">
         <Type size={17} className="text-orange-500" aria-hidden />
         Реквизиты оператора (152-ФЗ)

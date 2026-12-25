@@ -1,9 +1,12 @@
 import "server-only";
 
-import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+import { PrismaClient } from "@/generated/prisma/client";
+
+/** Cloudflare Workers: сокет, открытый в одном запросе, нельзя использовать в другом. */
+const isWorkers =
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 
 function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL;
@@ -13,12 +16,42 @@ function createPrismaClient(): PrismaClient {
     );
   }
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString }),
+    adapter: new PrismaPg({ connectionString, ...(isWorkers ? { maxUses: 1 } : {}) }),
   });
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const perRequest = new WeakMap<object, PrismaClient>();
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
+/** Контекст текущего запроса, который OpenNext кладёт в globalThis (AsyncLocalStorage). */
+function requestContext(): object | null {
+  const context = (globalThis as Record<symbol, unknown>)[
+    Symbol.for("__cloudflare-context__")
+  ] as { ctx?: object } | undefined;
+  return context?.ctx ?? null;
 }
+
+function currentClient(): PrismaClient {
+  if (!isWorkers) return (globalForPrisma.prisma ??= createPrismaClient());
+
+  const context = requestContext();
+  if (!context) return createPrismaClient();
+  let client = perRequest.get(context);
+  if (!client) {
+    client = createPrismaClient();
+    perRequest.set(context, client);
+  }
+  return client;
+}
+
+/**
+ * Единая точка доступа к БД. На Node это обычный синглтон, на Workers —
+ * отдельный клиент на каждый запрос; остальному коду разница не видна.
+ */
+export const prisma = new Proxy({} as PrismaClient, {
+  get(_target, property) {
+    const client = currentClient();
+    const value = Reflect.get(client, property, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});

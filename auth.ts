@@ -13,7 +13,8 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import GitHub from "next-auth/providers/github";
 import Discord from "next-auth/providers/discord";
-import { cookies, headers } from "next/headers";
+import Yandex from "next-auth/providers/yandex";
+import { cookies } from "next/headers";
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
 import { prisma } from "@/lib/db";
@@ -24,6 +25,9 @@ import { signinSchema } from "@/lib/validations";
 import { limboAuthEnabled, verifyLimboCredentials } from "@/lib/limboauth";
 import { createAuthSession, isAuthSessionActive } from "@/lib/auth-sessions";
 import { PASSKEY_CHALLENGE_COOKIE, webauthnConfig } from "@/lib/webauthn";
+import { clientIp } from "@/lib/client-ip";
+import { verifyTelegramLogin } from "@/lib/telegram";
+import { uniqueUsername } from "@/lib/unique-username";
 import type { Role } from "@/generated/prisma/enums";
 
 /** Специализированные ошибки, чтобы клиент мог различить причину отказа. */
@@ -42,17 +46,18 @@ class MinecraftUnavailableError extends CredentialsSignin {
 
 // ── OAuth: общие объявления и защита привязки ────────────────────────────
 
-export type OAuthProviderId = "google" | "github" | "discord" | "telegram";
+export type OAuthProviderId = "google" | "yandex" | "github" | "discord" | "telegram";
 
 /**
  * Единый список провайдеров. Кнопки входа и привязки берут его отсюда, чтобы
  * никогда не показывать сервис без заданных ключей.
  *
- * VK убран: требует верификации через Госуслуги (доступно только гражданам РФ).
- * Telegram добавлен вместо VK — требует бота от @BotFather и AUTH_TELEGRAM_BOT_TOKEN.
+ * Telegram работает не по OAuth, а через Login Widget: нужен бот от @BotFather
+ * с командой /setdomain и AUTH_TELEGRAM_BOT_TOKEN.
  */
 export const OAUTH_PROVIDERS = [
   { id: "google", label: "Google", enabled: Boolean(process.env.AUTH_GOOGLE_ID) },
+  { id: "yandex", label: "Яндекс", enabled: Boolean(process.env.AUTH_YANDEX_ID) },
   { id: "github", label: "GitHub", enabled: Boolean(process.env.AUTH_GITHUB_ID) },
   { id: "discord", label: "Discord", enabled: Boolean(process.env.AUTH_DISCORD_ID) },
   {
@@ -203,13 +208,6 @@ export async function getOAuthNotice(): Promise<OAuthNotice | null> {
   return code ? (NOTICE_MESSAGES[code] ?? null) : null;
 }
 
-async function clientIp(): Promise<string | null> {
-  const h = await headers();
-  const forwarded = h.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return h.get("x-real-ip");
-}
-
 async function touchLogin(userId: string): Promise<void> {
   // Не блокируем вход, если запись «последнего визита» не удалась
   try {
@@ -222,34 +220,46 @@ async function touchLogin(userId: string): Promise<void> {
   }
 }
 
-// ── Telegram-провайдер (нестандартный OAuth через Login Widget) ─────────────
-// Полный флоу (виджет + проверка хеша + callback) требует отдельной страницы
-// входа. Провайдер зарегистрирован в списке, чтобы кнопка отображалась при
-// заданном AUTH_TELEGRAM_BOT_TOKEN. Реализацию виджета можно дорабатывать в
-// отдельной задаче — пока кнопка ведёт на /signin с пометкой о Telegram.
-const telegramProvider = {
-  id: "telegram",
-  name: "Telegram",
-  type: "oauth" as const,
-  authorization: {
-    url: "https://oauth.telegram.org/auth",
-    params: { scope: "send_messages" },
-  },
-  token: {
-    url: "https://oauth.telegram.org/token",
-    request: async () => ({}),
-  },
-  userinfo: {
-    url: "https://oauth.telegram.org/userinfo",
-    request: async () => ({}),
-  },
-  profile: (profile: Record<string, unknown>) => ({
-    id: String(profile.id ?? ""),
-    name: String(profile.username ?? profile.first_name ?? "Telegram"),
-    email: undefined,
-    image: undefined,
-  }),
-} as const;
+function parseTelegramPayload(raw: unknown) {
+  if (typeof raw !== "string" || raw.length > 4000) return null;
+  try {
+    return verifyTelegramLogin(JSON.parse(raw) as Record<string, string | undefined>);
+  } catch {
+    return null;
+  }
+}
+
+/** Привязка Telegram к текущему пользователю. Намерение проверяет вызывающий маршрут. */
+export async function linkTelegramAccount(
+  userId: string,
+  params: Record<string, string | undefined>,
+): Promise<void> {
+  await clearOAuthLinkIntent();
+  const profile = verifyTelegramLogin(params);
+  if (!profile) return setOAuthNotice("unavailable");
+
+  const existing = await prisma.account.findUnique({
+    where: {
+      provider_providerAccountId: { provider: "telegram", providerAccountId: profile.id },
+    },
+    select: { userId: true },
+  });
+  if (existing) {
+    return setOAuthNotice(existing.userId === userId ? "already_linked" : "link_denied");
+  }
+  await prisma.account.create({
+    data: { userId, provider: "telegram", providerAccountId: profile.id, type: "oauth" },
+  });
+  await prisma.auditLog.create({
+    data: {
+      userId,
+      action: "oauth_linked",
+      metadata: { provider: "telegram" },
+      ip: await clientIp(),
+    },
+  });
+  await setOAuthNotice("linked");
+}
 
 const providers = [
   Credentials({
@@ -267,7 +277,7 @@ const providers = [
       const { email, password, totp } = parsed.data;
       const ip = await clientIp();
 
-      const limit = rateLimit(loginRateLimitKey(ip, email), 5, 15 * 60 * 1000);
+      const limit = await rateLimit(loginRateLimitKey(ip, email), 5, 15 * 60 * 1000);
       if (!limit.success) throw new RateLimitedError();
 
       const user = await prisma.user.findUnique({ where: { email } });
@@ -313,7 +323,7 @@ const providers = [
       }
 
       const ip = await clientIp();
-      const limit = rateLimit(`mc:${ip ?? "unknown"}:${username.toLowerCase()}`, 5, 15 * 60 * 1000);
+      const limit = await rateLimit(`mc:${ip ?? "unknown"}:${username.toLowerCase()}`, 5, 15 * 60 * 1000);
       if (!limit.success) throw new RateLimitedError();
 
       const result = await verifyLimboCredentials(username, password);
@@ -396,7 +406,7 @@ const providers = [
       if (!assertion?.id || !assertion?.response) throw new CredentialsSignin();
 
       const ip = await clientIp();
-      const limit = rateLimit(`passkey:${ip ?? "unknown"}`, 10, 15 * 60 * 1000);
+      const limit = await rateLimit(`passkey:${ip ?? "unknown"}`, 10, 15 * 60 * 1000);
       if (!limit.success) throw new RateLimitedError();
 
       const challenge = (await cookies()).get(PASSKEY_CHALLENGE_COOKIE)?.value;
@@ -423,7 +433,8 @@ const providers = [
             ),
             counter: key.counter,
           },
-          requireUserVerification: false,
+          // Ключ заменяет и пароль, и 2FA, поэтому PIN или биометрия обязательны.
+          requireUserVerification: true,
         });
 
         if (!verification.verified) throw new Error("WEBAUTHN_NOT_VERIFIED");
@@ -456,16 +467,54 @@ const providers = [
     },
   }),
 
+  Credentials({
+    id: "telegram",
+    name: "Telegram",
+    credentials: { payload: { label: "Данные Login Widget", type: "text" } },
+    async authorize(raw) {
+      const profile = parseTelegramPayload((raw as { payload?: unknown })?.payload);
+      if (!profile) throw new CredentialsSignin();
+
+      const account = await prisma.account.findUnique({
+        where: {
+          provider_providerAccountId: { provider: "telegram", providerAccountId: profile.id },
+        },
+        include: { user: true },
+      });
+      const user =
+        account?.user ??
+        (await prisma.user.create({
+          data: {
+            name: profile.name,
+            username: await uniqueUsername(profile.username ?? profile.name),
+            image: profile.image,
+            accounts: {
+              create: { provider: "telegram", providerAccountId: profile.id, type: "oauth" },
+            },
+          },
+        }));
+
+      await touchLogin(user.id);
+      return {
+        id: user.id,
+        email: user.email,
+        name: user.name ?? user.username,
+        image: user.image,
+      };
+    },
+  }),
+
   ...(process.env.AUTH_GOOGLE_ID ? [Google] : []),
+  ...(process.env.AUTH_YANDEX_ID ? [Yandex] : []),
   ...(process.env.AUTH_GITHUB_ID ? [GitHub] : []),
   ...(process.env.AUTH_DISCORD_ID ? [Discord] : []),
-  ...(process.env.AUTH_TELEGRAM_BOT_TOKEN ? [telegramProvider] : []),
 ];
 
 const baseAdapter = PrismaAdapter(
   prisma as unknown as Parameters<typeof PrismaAdapter>[0],
 );
 
+type CreateUserArg = Parameters<NonNullable<typeof baseAdapter.createUser>>[0];
 type LinkAccountArg = Parameters<NonNullable<typeof baseAdapter.linkAccount>>[0];
 
 /**
@@ -479,6 +528,14 @@ type LinkAccountArg = Parameters<NonNullable<typeof baseAdapter.linkAccount>>[0]
  */
 const adapter = {
   ...baseAdapter,
+  /** Новому пользователю из соцсети сразу даём логин, иначе у него нет профиля. */
+  async createUser(user: CreateUserArg) {
+    const username = await uniqueUsername(user.name ?? user.email?.split("@")[0]);
+    const created = await prisma.user.create({
+      data: { name: user.name ?? username, email: user.email || null, image: user.image, username },
+    });
+    return created as unknown as CreateUserArg;
+  },
   async linkAccount(account: LinkAccountArg): Promise<void> {
     const existing = await prisma.account.findUnique({
       where: {
@@ -543,6 +600,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: {
     signIn: "/signin",
+    error: "/signin",
   },
   providers,
   callbacks: {
@@ -551,7 +609,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
      * Email из профиля никогда не используется для автоматического связывания:
      * allowDangerousEmailAccountLinking намеренно не включаем.
      */
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account }) {
       if (!account || account.type === "credentials" || account.type === "email") {
         return true;
       }
@@ -578,7 +636,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Запрещаем неявную привязку по email: если email уже занят другим
       // пользователем/forum-аккаунтом — отказываем в входе/привязке.
       const email =
-        typeof profile?.email === "string" ? profile.email.trim().toLowerCase() : null;
+        typeof user.email === "string" ? user.email.trim().toLowerCase() : null;
       if (email) {
         const owner = await prisma.user.findUnique({
           where: { email },
@@ -610,17 +668,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Сессию завершили в настройках — инвалидируем токен.
       if (token.id && token.sessionId) {
         const active = await isAuthSessionActive(String(token.sessionId));
-        if (!active) {
-          token.id = undefined;
-          token.role = undefined;
-          token.username = undefined;
-          token.premiumUntil = undefined;
-          token.totpEnabled = undefined;
-          token.minecraftUsername = undefined;
-          token.emailConfirmed = undefined;
-          token.sessionId = undefined;
-          return token;
-        }
+        // null = Auth.js удаляет cookie и сессии больше нет.
+        if (!active) return null;
       }
 
       // Перечитываем роль/премиум из БД не чаще, чем раз в 10 минут
@@ -648,15 +697,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.emailConfirmed = Boolean(dbUser.emailVerified);
             token.roleFetchedAt = Date.now();
           } else {
-            // Пользователь удалён — инвалидируем claims
-            token.id = undefined;
-            token.role = undefined;
-            token.username = undefined;
-            token.premiumUntil = undefined;
-            token.totpEnabled = undefined;
-            token.minecraftUsername = undefined;
-            token.emailConfirmed = undefined;
-            token.sessionId = undefined;
+            // Пользователь удалён
+            return null;
           }
         } catch (error) {
           console.error("[auth] не удалось обновить claims токена", error);
@@ -679,6 +721,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   events: {
+    async signIn({ user, account, profile, isNewUser }) {
+      // Почту, подтверждённую самим сервисом, второй раз подтверждать не просим.
+      const confirmed =
+        account?.provider === "yandex" ||
+        (account?.provider === "google" && profile?.email_verified === true) ||
+        (account?.provider === "discord" && profile?.verified === true);
+      if (!isNewUser || !confirmed || !user.id || !user.email) return;
+      await prisma.user
+        .update({ where: { id: user.id }, data: { emailVerified: new Date() } })
+        .catch((error) => console.error("[auth] не удалось отметить email", error));
+    },
     async linkAccount({ user, account }) {
       if (!isOAuthProvider(account.provider)) return;
       try {

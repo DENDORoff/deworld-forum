@@ -42,7 +42,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
       </button>
 
       {open && (
-        <div className="absolute inset-x-0 top-full border-b border-orange-100 bg-white/95 shadow-lg shadow-orange-100/40 backdrop-blur">
+        <div className="absolute inset-x-0 top-full border-b border-stone-200 bg-ink/95 backdrop-blur-xl">
           <nav aria-label="Мобильная навигация" className="mx-auto max-w-6xl px-4 py-3">
             <ul className="flex flex-col">
               {links.map((link) => (

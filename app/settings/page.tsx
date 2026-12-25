@@ -2,13 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { KeyRound, Link2, ShieldCheck, Sword, UserRound, Trash2, UserCog, Monitor } from "lucide-react";
+import { Fingerprint, KeyRound, Link2, ShieldCheck, Sword, UserRound, Trash2, UserCog, Monitor } from "lucide-react";
 import QRCode from "qrcode";
 
 import { getServerSession } from "@/lib/server-auth";
 import { prisma } from "@/lib/db";
 import { limboAuthEnabled } from "@/lib/limboauth";
 import { totpKeyUri } from "@/lib/totp";
+import { describeDevice } from "@/lib/device";
 import { ProfileForm, UsernameForm, PasswordForm } from "@/components/settings/profile-form";
 import { TotpSection } from "@/components/settings/totp-section";
 import { MinecraftSection } from "@/components/settings/minecraft-section";
@@ -23,14 +24,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Порядок должен совпадать с порядком секций на странице. */
 const SECTIONS = [
   { id: "profile", label: "Профиль", icon: UserRound },
   { id: "login", label: "Логин и пароль", icon: KeyRound },
-  { id: "security", label: "Двухфакторная аутентификация", icon: ShieldCheck },
+  { id: "security", label: "Двухэтапный вход", icon: ShieldCheck },
   { id: "minecraft", label: "Minecraft-аккаунт", icon: Sword },
-  { id: "sessions", label: "Активные сессии", icon: Monitor },
-  { id: "webauthn", label: "Ключи доступа (Passkeys)", icon: ShieldCheck },
+  { id: "webauthn", label: "Ключи доступа", icon: Fingerprint },
   { id: "oauth", label: "Соцсети", icon: Link2 },
+  { id: "sessions", label: "Активные сессии", icon: Monitor },
   { id: "danger", label: "Опасная зона", icon: Trash2 },
 ] as const;
 
@@ -116,7 +118,7 @@ async function SettingsContent() {
 
         {/* Секции */}
         <div className="min-w-0 space-y-8 lg:col-span-9">
-          <section id="profile" aria-labelledby="profile-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+          <section id="profile" aria-labelledby="profile-heading" className="panel scroll-mt-24 p-6">
             <h2 id="profile-heading" className="font-display text-lg text-stone-900">
               Профиль
             </h2>
@@ -125,7 +127,7 @@ async function SettingsContent() {
             </div>
           </section>
 
-          <section id="login" aria-labelledby="login-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+          <section id="login" aria-labelledby="login-heading" className="panel scroll-mt-24 p-6">
             <h2 id="login-heading" className="font-display text-lg text-stone-900">
               Логин и пароль
             </h2>
@@ -137,16 +139,16 @@ async function SettingsContent() {
             </div>
           </section>
 
-          <section id="security" aria-labelledby="security-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+          <section id="security" aria-labelledby="security-heading" className="panel scroll-mt-24 p-6">
             <h2 id="security-heading" className="font-display text-lg text-stone-900">
-              Двухфакторная аутентификация
+              Двухэтапный вход
             </h2>
             <div className="mt-4">
               <TotpSection totpEnabled={user.totpEnabled} qrDataUrl={qrDataUrl} manualSecret={manualSecret} />
             </div>
           </section>
 
-          <section id="minecraft" aria-labelledby="minecraft-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+          <section id="minecraft" aria-labelledby="minecraft-heading" className="panel scroll-mt-24 p-6">
             <h2 id="minecraft-heading" className="font-display text-lg text-stone-900">
               Minecraft-аккаунт
             </h2>
@@ -155,23 +157,19 @@ async function SettingsContent() {
             </div>
           </section>
 
-          <section id="webauthn" aria-labelledby="webauthn-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
-            <h2 id="webauthn-heading" className="font-display text-lg text-stone-900">
-              Ключи доступа (Passkeys)
-            </h2>
-            <div className="mt-4">
-              <WebauthnSection
-                initialKeys={webauthnKeys.map((key) => ({
-                  id: key.id,
-                  name: key.name,
-                  createdAt: key.createdAt.toISOString(),
-                  lastUsedAt: key.lastUsedAt?.toISOString() ?? null,
-                }))}
-              />
-            </div>
-          </section>
 
-          <section id="sessions" aria-labelledby="sessions-heading" className="scroll-mt-24 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+          <WebauthnSection
+            initialKeys={webauthnKeys.map((key) => ({
+              id: key.id,
+              name: key.name,
+              createdAt: key.createdAt.toISOString(),
+              lastUsedAt: key.lastUsedAt?.toISOString() ?? null,
+            }))}
+          />
+
+          <OAuthLinks />
+
+          <section id="sessions" aria-labelledby="sessions-heading" className="panel scroll-mt-24 p-6">
             <h2 id="sessions-heading" className="font-display text-lg text-stone-900">
               Активные сессии
             </h2>
@@ -202,7 +200,7 @@ async function SettingsContent() {
                       <div className="min-w-0 flex-1">
                         <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone-900">
                           <span className="truncate">
-                            {s.userAgent || "Неизвестное устройство"}
+                            {describeDevice(s.userAgent)}
                           </span>
                           {isCurrent && (
                             <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800">
@@ -217,7 +215,7 @@ async function SettingsContent() {
                       </div>
                       <button
                         type="submit"
-                        className="focus-ring inline-flex shrink-0 items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                        className="btn-secondary focus-ring shrink-0 gap-1 px-3 py-1.5 text-xs"
                       >
                         {isCurrent ? "Выйти" : "Завершить"}
                       </button>
@@ -239,8 +237,6 @@ async function SettingsContent() {
               </div>
             )}
           </section>
-
-          <OAuthLinks />
 
           <section id="danger" aria-labelledby="danger-heading" className="scroll-mt-24 rounded-2xl border border-red-200 bg-red-50/40 p-6">
             <h2 id="danger-heading" className="font-display text-lg text-red-900">

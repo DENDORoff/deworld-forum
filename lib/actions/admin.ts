@@ -1,13 +1,13 @@
 /**
  * Серверные действия администратора/модератора.
- * Двойная проверка прав: proxy.ts + requireStaff() в каждом действии.
+ * Права проверяет requireStaff() в каждом действии и каждая страница админки.
  */
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 
 import { auth } from "@/auth";
+import { clientIp as ipAddress } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 import { setSetting } from "@/lib/settings";
 import { categoryFormSchema } from "@/lib/validations";
@@ -36,11 +36,6 @@ async function requireAdmin(): Promise<StaffContext> {
   const ctx = await requireStaff();
   if (ctx.role !== "ADMIN") throw new Error("FORBIDDEN");
   return ctx;
-}
-
-async function ipAddress(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
 }
 
 async function audit(

@@ -80,8 +80,7 @@ export async function LandingContent() {
       )}
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-orange-50/50">
-        <div className="dot-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+      <section className="relative">
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
           <div className="min-w-0 lg:col-span-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-orange-700 shadow-sm">
@@ -89,9 +88,7 @@ export async function LandingContent() {
             </p>
             <h1 className="mt-5 font-display text-3xl leading-[1.12] text-stone-900 sm:text-4xl xl:text-5xl">
               Всё ещё Minecraft,{" "}
-              <span className="text-orange-600">
-                просто лучше.
-              </span>
+              <span className="text-sun">просто лучше.</span>
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-stone-600">
               DEWORLD — выживание с характером: события, экономика сообщества и
@@ -102,14 +99,14 @@ export async function LandingContent() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="#server"
-                className="focus-ring inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3.5 text-base font-semibold text-white shadow-md shadow-orange-500/30 transition-all hover:bg-brand-hover hover:shadow-lg hover:shadow-orange-500/40"
+                className="btn-primary focus-ring px-6 py-3.5 text-base"
               >
                 Начать играть
                 <ArrowRight size={18} aria-hidden />
               </a>
               <Link
                 href="/forum"
-                className="focus-ring inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-6 py-3.5 text-base font-semibold text-stone-800 transition-colors hover:border-orange-300 hover:text-orange-800"
+                className="btn-secondary focus-ring px-6 py-3.5 text-base"
               >
                 Форум
                 <ChevronRight size={18} aria-hidden />
@@ -122,11 +119,7 @@ export async function LandingContent() {
           </div>
 
           <div className="min-w-0 lg:col-span-6">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              <div
-                aria-hidden
-                className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-orange-200/40 blur-2xl"
-              />
+            <div className="neon-frame mx-auto max-w-md">
               <Image
                 src="/brand/hero-voxel.jpg"
                 alt="Воксельный персонаж DEWORLD на фоне острова и облаков"
@@ -136,10 +129,10 @@ export async function LandingContent() {
                 // sizes не даёт браузеру скачать 3840px для 380–560px слота.
                 preload
                 fetchPriority="high"
-                sizes="(min-width: 1024px) 560px, (min-width: 640px) 90vw, 100vw"
-                className="aspect-square w-full rounded-3xl object-cover shadow-2xl shadow-orange-900/20 ring-1 ring-orange-200/60"
+                sizes="(min-width: 480px) 448px, 100vw"
+                className="aspect-square w-full rounded-2xl object-cover"
               />
-              <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 on-dark rounded-xl bg-stone-950/80 px-4 py-2 text-sm font-semibold text-amber-300 ring-1 ring-white/20 backdrop-blur">
+              <div className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-ink/75 px-4 py-2 text-sm font-semibold text-stone-900 backdrop-blur-md">
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
@@ -155,22 +148,22 @@ export async function LandingContent() {
       <section
         id="server"
         aria-labelledby="server-heading"
-        className="on-dark bg-espresso py-16 sm:py-20"
+        className="band py-16 sm:py-20"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="reveal">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400/90">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">
                 Сервер
               </p>
               <h2
                 id="server-heading"
-                className="mt-2 font-display text-2xl text-amber-50 sm:text-3xl"
+                className="mt-2 font-display text-2xl text-stone-900 sm:text-3xl"
               >
                 Что в эфире прямо сейчас
               </h2>
             </div>
-            <CopyIpButton ip={MINECRAFT_HOST} dark />
+            <CopyIpButton ip={MINECRAFT_HOST} />
           </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-12">
@@ -179,7 +172,7 @@ export async function LandingContent() {
               <div className="mt-6">
                 <SiteStatsPanel initial={stats} tone="dark" />
               </div>
-              <p className="mt-3 text-center text-xs text-amber-200">
+              <p className="mt-3 text-center text-xs text-stone-500">
                 {members} участников · {topicCount} тем · {postCount} сообщений на форуме
               </p>
             </div>
@@ -203,7 +196,7 @@ export async function LandingContent() {
             Сервер, где хочется оставаться
           </h2>
 
-          <div className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 icon: Home,
@@ -236,7 +229,7 @@ export async function LandingContent() {
                 text: "Подписка поддерживает проект: расширяет лимиты и открывает закрытый раздел.",
               },
             ].map((feature) => (
-              <div key={feature.title} className="reveal flex gap-4">
+              <div key={feature.title} className="panel reveal flex gap-4 p-5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
                   <feature.icon size={22} aria-hidden />
                 </span>
@@ -253,7 +246,7 @@ export async function LandingContent() {
       {/* ── Премиум-подписка ─────────────────────────────────────────── */}
       <section
         aria-labelledby="premium-heading"
-        className="on-light border-y border-orange-100 bg-[#FFF7EC] py-16 sm:py-20"
+        className="band py-16 sm:py-20"
       >
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
@@ -306,7 +299,7 @@ export async function LandingContent() {
               </p>
               <Link
                 href="/premium"
-                className="on-light focus-ring mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3 font-semibold text-amber-300 transition-colors hover:bg-stone-800"
+                className="btn-primary focus-ring mt-5 w-full px-5 py-3"
               >
                 Оформить подписку
                 <ArrowRight size={17} aria-hidden />
@@ -392,7 +385,7 @@ export async function LandingContent() {
               </p>
               <Link
                 href="/signup"
-                className="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
+                className="btn-primary focus-ring mt-4 px-5 py-2.5 text-sm"
               >
                 Создать аккаунт
                 <ArrowRight size={16} aria-hidden />
@@ -437,21 +430,21 @@ export async function LandingContent() {
       </section>
 
       {/* ── Финальный CTA ────────────────────────────────────────────── */}
-      <section className="on-light relative overflow-hidden bg-orange-700 py-14 text-center">
-        <div className="dot-grid-dark pointer-events-none absolute inset-0" aria-hidden />
+      <section className="relative overflow-hidden border-t border-stone-200 pb-28 pt-20 text-center">
+        <div className="horizon pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative mx-auto max-w-3xl px-4">
-          <h2 className="font-display text-2xl leading-tight text-white sm:text-3xl">
+          <h2 className="font-display text-2xl leading-tight text-stone-900 sm:text-3xl">
             Готов зайти?
           </h2>
-          <p className="mt-3 text-lg text-orange-50">
-            Введи <span className="font-bold text-white">{MINECRAFT_HOST}</span> в «Сетевая
+          <p className="mt-3 text-lg text-stone-700">
+            Введи <span className="font-bold text-stone-900">{MINECRAFT_HOST}</span> в «Сетевая
             игра» — и мы уже ждём в мире DEWORLD.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <CopyIpButton ip={MINECRAFT_HOST} dark />
+            <CopyIpButton ip={MINECRAFT_HOST} />
             <Link
               href="/signup"
-              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-orange-700 shadow transition-colors hover:bg-orange-50"
+              className="btn-primary focus-ring px-6 py-3"
             >
               Создать аккаунт
               <ArrowRight size={17} aria-hidden />
